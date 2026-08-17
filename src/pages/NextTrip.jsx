@@ -43,6 +43,7 @@ const copy = {
         d: "Une expérience pensée pour favoriser les rencontres entre couples du monde entier, dans une atmosphère conviviale, élégante et festive.",
       },
     ],
+
     includedTitle: "Inclus dans votre séjour",
     included: [
       "Hébergement en appartement au Villamor Prime",
@@ -52,6 +53,7 @@ const copy = {
       "Accompagnement du groupe pendant tout le séjour",
       "Organisation et assistance sur place",
     ],
+
     pricingTitle: "Tarifs par personne",
     pricingHead: ["Type d’hébergement", "Prix"],
     pricing: [
@@ -60,6 +62,7 @@ const copy = {
       ["Duplex ou Suite Villa", "2 921 €"],
       ["Suite Duplex", "3 048 €"],
     ],
+
     note: "Nombre de places limité — réservations prochainement ouvertes avec Velvet Escapes.",
     stats:
       "90 couples • 1 semaine • Une seule expérience : le Brésil comme vous ne l’avez jamais vécu.",
@@ -92,6 +95,7 @@ const copy = {
         d: "Uma experiência pensada para favorecer encontros entre casais do mundo inteiro, em uma atmosfera acolhedora, elegante e festiva.",
       },
     ],
+
     includedTitle: "Incluído na sua estadia",
     included: [
       "Hospedagem em apartamento no Villamor Prime",
@@ -101,6 +105,7 @@ const copy = {
       "Acompanhamento do grupo durante toda a estadia",
       "Organização e assistência no local",
     ],
+
     pricingTitle: "Preços por pessoa",
     pricingHead: ["Tipo de hospedagem", "Preço"],
     pricing: [
@@ -109,6 +114,7 @@ const copy = {
       ["Duplex ou Suíte Villa", "€ 2.921"],
       ["Suíte Duplex", "€ 3.048"],
     ],
+
     note: "Número de lugares limitado — reservas abrem em breve com a Velvet Escapes.",
     stats: "90 casais • 1 semana • Uma única experiência: o Brasil como você nunca viveu.",
     cta: "Reservar meu lugar",
@@ -140,6 +146,7 @@ const copy = {
         d: "An experience designed to spark encounters between couples from around the world, in a convivial, elegant and festive atmosphere.",
       },
     ],
+
     includedTitle: "Included in your stay",
     included: [
       "Apartment accommodation at Villamor Prime",
@@ -149,6 +156,7 @@ const copy = {
       "Group host throughout the stay",
       "On-site organisation and assistance",
     ],
+
     pricingTitle: "Prices per person",
     pricingHead: ["Accommodation type", "Price"],
     pricing: [
@@ -157,6 +165,7 @@ const copy = {
       ["Duplex or Villa Suite", "€2,921"],
       ["Duplex Suite", "€3,048"],
     ],
+
     note: "Limited places — bookings opening soon with Velvet Escapes.",
     stats: "90 couples • 1 week • A single experience: Brazil as you’ve never lived it.",
     cta: "Book my place",
@@ -173,6 +182,7 @@ export default function NextTrip({ locale }) {
           alt={text.title}
           className="animate-hero-zoom absolute inset-0 h-full w-full object-cover"
         />
+
         <div className="pointer-events-none absolute inset-0 bg-black/40" />
         <div className="relative flex h-full flex-col items-center justify-center px-6 text-center">
           <span className="animate-appeared eyebrow text-[10px] text-white/85 sm:text-[11px]">
@@ -215,10 +225,10 @@ export default function NextTrip({ locale }) {
             <p className="eyebrow text-[10px] text-[#a58a52]">{text.programTitle}</p>
           </div>
           <div className="mt-12 grid gap-12 md:grid-cols-2 md:gap-10">
-            {text.program.map((e) => (
-              <article key={e.t} data-reveal className="flex flex-col">
-                <h3 className="font-display text-2xl text-[#141414] sm:text-[26px]">{e.t}</h3>
-                <p className="mt-3 text-[15px] font-light leading-7 text-[#3c3c3c]">{e.d}</p>
+            {text.program.map((step) => (
+              <article key={step.t} data-reveal className="flex flex-col">
+                <h3 className="font-display text-2xl text-[#141414] sm:text-[26px]">{step.t}</h3>
+                <p className="mt-3 text-[15px] font-light leading-7 text-[#3c3c3c]">{step.d}</p>
               </article>
             ))}
           </div>
@@ -231,9 +241,9 @@ export default function NextTrip({ locale }) {
           </div>
           <div className="mt-12" data-reveal>
             <div className="rule" />
-            {text.included.map((e) => (
-              <div key={e} className="border-b hairline py-5 text-center">
-                <span className="font-display text-xl text-[#141414] sm:text-[22px]">{e}</span>
+            {text.included.map((item) => (
+              <div key={item} className="border-b hairline py-5 text-center">
+                <span className="font-display text-xl text-[#141414] sm:text-[22px]">{item}</span>
               </div>
             ))}
           </div>
@@ -245,13 +255,13 @@ export default function NextTrip({ locale }) {
             <p className="eyebrow text-[10px] text-white/60">{text.pricingTitle}</p>
           </div>
           <div className="mt-12 border-t border-white/15" data-reveal>
-            {text.pricing.map(([e, t]) => (
+            {text.pricing.map(([label, price]) => (
               <div
-                key={e}
+                key={label}
                 className="flex items-baseline justify-between gap-4 border-b border-white/15 py-5"
               >
-                <span className="min-w-0 font-display text-base sm:text-xl">{e}</span>
-                <span className="flex-none font-display text-lg text-white sm:text-2xl">{t}</span>
+                <span className="min-w-0 font-display text-base sm:text-xl">{label}</span>
+                <span className="flex-none font-display text-lg text-white sm:text-2xl">{price}</span>
               </div>
             ))}
           </div>

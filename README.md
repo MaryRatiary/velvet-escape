@@ -46,4 +46,4 @@ npm run preview
 3. Vite génère un nouveau hash pour `assets/index-*.js|css` à chaque build → le CDN (cache immutable 1 an) sert la nouvelle version dès que `index.html` (no-cache) est remplacé. Ne jamais réutiliser un nom d'asset déjà servi.
 
 ## Note sur l'origine du code
-Le code source original n'était pas disponible : ce projet a été **reconstruit le 2026-08-17 à partir du bundle de développement déployé** (non minifié, avec noms de fichiers). Le rendu du build est identique au site en ligne (DOM vérifié page par page). Les noms des composants, fichiers, données et props sont fidèles ; certaines variables locales (`e`, `n`, `i`…) dans les pages ont gardé leur nom court issu du bundle.
+Le code source original n'était pas disponible : ce projet a été **reconstruit le 2026-08-17 à partir du bundle de développement déployé** (non minifié, avec noms de fichiers). Le rendu du build est identique au site en ligne (DOM vérifié page par page). Les noms des composants, fichiers, données et props sont fidèles ; les variables locales ont été renommées de façon lisible (les noms exacts d'origine ne sont pas récupérables).

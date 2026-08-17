@@ -49,16 +49,17 @@ const gridSpans = [
   "col-span-1 md:col-span-3",
   "col-span-1 md:col-span-3",
 ];
+
 export default function DestinationPage({ locale, data }) {
   const text = data.copy[locale] || data.copy.fr;
   const labels = ui[locale] || ui.fr;
   const revealRef = useReveal();
   const [isMobile, setIsMobile] = useState(() => window.matchMedia(MOBILE_QUERY).matches);
   useEffect(() => {
-    const e = window.matchMedia(MOBILE_QUERY);
-    const t = (e) => setIsMobile(e.matches);
-    e.addEventListener("change", t);
-    return () => e.removeEventListener("change", t);
+    const mediaQuery = window.matchMedia(MOBILE_QUERY);
+    const onChange = (event) => setIsMobile(event.matches);
+    mediaQuery.addEventListener("change", onChange);
+    return () => mediaQuery.removeEventListener("change", onChange);
   }, []);
   const showHeroVideo = data.heroVideo && isMobile;
   const story = text.story || data.copy.fr.story;
@@ -86,6 +87,7 @@ export default function DestinationPage({ locale, data }) {
               alt={data.heroAlt}
               className="absolute inset-0 h-full w-full scale-110 object-cover blur-lg"
             />
+
             <div className="absolute inset-0 bg-black/35" />
             <video
               className="animate-fade-in absolute left-1/2 top-0 h-full -translate-x-1/2 object-contain"
@@ -163,20 +165,22 @@ export default function DestinationPage({ locale, data }) {
       <section className="bg-white px-6 pb-24 sm:pb-32">
         <div className="mx-auto max-w-6xl">
           <div className="grid gap-12 md:grid-cols-3 md:gap-8">
-            {highlights.map((e, n) => (
-              <article key={e.title} data-reveal className="group flex flex-col">
+            {highlights.map((highlight, index) => (
+              <article key={highlight.title} data-reveal className="group flex flex-col">
                 <div className="overflow-hidden">
                   <img
-                    src={(data.gallery[n] || data.gallery[0]).src}
-                    alt={(data.gallery[n] || data.gallery[0]).alt}
+                    src={(data.gallery[index] || data.gallery[0]).src}
+                    alt={(data.gallery[index] || data.gallery[0]).alt}
                     className="img-zoom aspect-[3/4] w-full object-cover"
                   />
                 </div>
-                <p className="eyebrow mt-8 text-[10px] text-[#3c3c3c]">{e.tag}</p>
+                <p className="eyebrow mt-8 text-[10px] text-[#3c3c3c]">{highlight.tag}</p>
                 <h3 className="mt-4 font-display text-2xl text-[#141414] sm:text-[26px]">
-                  {e.title}
+                  {highlight.title}
                 </h3>
-                <p className="mt-3 text-[15px] font-light leading-7 text-[#3c3c3c]">{e.text}</p>
+                <p className="mt-3 text-[15px] font-light leading-7 text-[#3c3c3c]">
+                  {highlight.text}
+                </p>
                 <a
                   href={waLink}
                   className="link-caps mt-5 inline-flex items-center gap-2 text-[#0c1f1e]"
@@ -208,13 +212,13 @@ export default function DestinationPage({ locale, data }) {
               )}
             </div>
             <div className="mt-10 space-y-6">
-              {story.paragraphs.map((e, t) => (
+              {story.paragraphs.map((paragraph, index) => (
                 <p
-                  key={t}
+                  key={index}
                   data-reveal
                   className="text-[15px] font-light leading-8 text-[#3c3c3c] sm:text-base"
                 >
-                  {e}
+                  {paragraph}
                 </p>
               ))}
             </div>
@@ -228,9 +232,11 @@ export default function DestinationPage({ locale, data }) {
           </div>
           <div className="mt-12" data-reveal>
             <div className="rule" />
-            {text.features.map((e) => (
-              <div key={e} className="border-b hairline py-5 text-center">
-                <span className="font-display text-xl text-[#141414] sm:text-[22px]">{e}</span>
+            {text.features.map((feature) => (
+              <div key={feature} className="border-b hairline py-5 text-center">
+                <span className="font-display text-xl text-[#141414] sm:text-[22px]">
+                  {feature}
+                </span>
               </div>
             ))}
           </div>
@@ -243,15 +249,15 @@ export default function DestinationPage({ locale, data }) {
               <p className="eyebrow text-[10px] text-[#a58a52]">{labels.gallery}</p>
             </div>
             <div className="mt-12 grid grid-cols-2 gap-3 [grid-auto-rows:150px] sm:gap-4 sm:[grid-auto-rows:190px] md:grid-cols-6 md:[grid-auto-rows:220px] lg:[grid-auto-rows:260px]">
-              {data.mosaic.map((e, n) => (
+              {data.mosaic.map((tile, index) => (
                 <div
-                  key={e}
+                  key={tile}
                   data-reveal
-                  className={`group overflow-hidden ${gridSpans[n % gridSpans.length]}`}
+                  className={`group overflow-hidden ${gridSpans[index % gridSpans.length]}`}
                 >
                   <img
-                    src={e}
-                    alt={`${data.name} ${n + 1}`}
+                    src={tile}
+                    alt={`${data.name} ${index + 1}`}
                     loading="lazy"
                     className="img-zoom h-full w-full object-cover"
                   />
@@ -267,6 +273,7 @@ export default function DestinationPage({ locale, data }) {
           alt={data.heroAlt}
           className="absolute inset-0 h-full w-full object-cover"
         />
+
         <div className="pointer-events-none absolute inset-0 bg-black/40" />
         <div className="relative flex min-h-[70vh] flex-col items-center justify-center px-6 py-24 text-center">
           <h2

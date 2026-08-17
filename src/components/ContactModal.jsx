@@ -63,30 +63,30 @@ export default function ContactModal({ locale }) {
   const [form, setForm] = useState(emptyForm);
   const [showError, setShowError] = useState(false);
   useEffect(() => {
-    const e = () => {
+    const onOpen = () => {
       setShowError(false);
       setOpen(true);
     };
-    window.addEventListener("open-contact", e);
-    return () => window.removeEventListener("open-contact", e);
+    window.addEventListener("open-contact", onOpen);
+    return () => window.removeEventListener("open-contact", onOpen);
   }, []);
   useEffect(() => {
     if (!open) return;
-    const e = (e) => {
-      e.key === "Escape" && setOpen(false);
+    const onKeyDown = (event) => {
+      event.key === "Escape" && setOpen(false);
     };
-    document.addEventListener("keydown", e);
-    const t = document.body.style.overflow;
+    document.addEventListener("keydown", onKeyDown);
+    const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     return () => {
-      document.removeEventListener("keydown", e);
-      document.body.style.overflow = t;
+      document.removeEventListener("keydown", onKeyDown);
+      document.body.style.overflow = previousOverflow;
     };
   }, [open]);
-  const onChange = (e) => (t) =>
-    setForm((n) => ({
-      ...n,
-      [e]: t.target.value,
+  const onChange = (field) => (event) =>
+    setForm((prev) => ({
+      ...prev,
+      [field]: event.target.value,
     }));
   const buildBody = () =>
     [
@@ -104,17 +104,17 @@ export default function ContactModal({ locale }) {
     setOpen(false);
     setForm(emptyForm);
   };
-  const sendWhatsApp = (e) => {
-    if ((e.preventDefault(), !validate())) return;
-    const n = `${text.subject}\n\n${buildBody()}`;
-    const r = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(n)}`;
-    window.open(r, "_blank", "noopener");
+  const sendWhatsApp = (event) => {
+    if ((event.preventDefault(), !validate())) return;
+    const message = `${text.subject}\n\n${buildBody()}`;
+    const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+    window.open(url, "_blank", "noopener");
     close();
   };
   const sendEmail = () => {
     if (!validate()) return;
-    const e = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(text.subject)}&body=${encodeURIComponent(buildBody())}`;
-    window.location.href = e;
+    const href = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(text.subject)}&body=${encodeURIComponent(buildBody())}`;
+    window.location.href = href;
     close();
   };
   const inputClass =
@@ -152,6 +152,7 @@ export default function ContactModal({ locale }) {
             onChange={onChange("name")}
             autoComplete="name"
           />
+
           <input
             className={inputClass}
             type="email"
@@ -160,6 +161,7 @@ export default function ContactModal({ locale }) {
             onChange={onChange("email")}
             autoComplete="email"
           />
+
           <input
             className={inputClass}
             type="tel"
@@ -168,6 +170,7 @@ export default function ContactModal({ locale }) {
             onChange={onChange("phone")}
             autoComplete="tel"
           />
+
           <textarea
             className={`${inputClass} resize-none`}
             rows={3}
@@ -175,6 +178,7 @@ export default function ContactModal({ locale }) {
             value={form.message}
             onChange={onChange("message")}
           />
+
           {showError && <p className="text-[13px] text-[#a23c2e]">{text.required}</p>}
           <button type="submit" className="btn-filled mt-2 w-full">
             {text.send}

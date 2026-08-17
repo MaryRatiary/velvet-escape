@@ -108,6 +108,7 @@ const destinations = [
     alt: "Resort Cap d'Agde",
   },
 ];
+
 export default function Home({ locale }) {
   const text = copy[locale] || copy.fr;
   return (
@@ -171,20 +172,25 @@ export default function Home({ locale }) {
             </h2>
           </div>
           <div className="mt-16 grid grid-cols-2 gap-5 sm:gap-12 lg:grid-cols-4 lg:gap-6">
-            {destinations.map((e, n) => (
-              <Link key={e.to} to={e.to} data-reveal className="group flex flex-col">
+            {destinations.map((destination, index) => (
+              <Link
+                key={destination.to}
+                to={destination.to}
+                data-reveal
+                className="group flex flex-col"
+              >
                 <div className="overflow-hidden">
                   <img
-                    src={e.img}
-                    alt={e.alt}
+                    src={destination.img}
+                    alt={destination.alt}
                     className="img-zoom aspect-[3/4] w-full object-cover"
                   />
                 </div>
                 <p className="eyebrow mt-4 text-[9px] text-[#3c3c3c] sm:mt-7 sm:text-[10px]">
-                  {text.cardTags?.[n] || e.tag}
+                  {text.cardTags?.[index] || destination.tag}
                 </p>
                 <h3 className="mt-2 font-display text-lg text-[#141414] sm:mt-3 sm:text-2xl">
-                  {e.title}
+                  {destination.title}
                 </h3>
                 <span className="link-caps mt-4 inline-flex items-center gap-2 text-[#0c1f1e]">
                   {text.discover}
@@ -233,6 +239,7 @@ export default function Home({ locale }) {
           alt="Velvet Escapes"
           className="absolute inset-0 h-full w-full object-cover"
         />
+
         <div className="pointer-events-none absolute inset-0 bg-black/40" />
         <div className="relative flex min-h-[45vh] flex-col items-center justify-center px-6 py-16 text-center md:min-h-[70vh] md:py-24">
           <p data-reveal className="eyebrow text-[10px] text-white/80">

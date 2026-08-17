@@ -67,22 +67,23 @@ const languages = [
     name: "English",
   },
 ];
+
 function Flag({ code, className = "" }) {
-  const n = `inline-block shrink-0 rounded-[2px] shadow-[0_0_0_1px_rgba(0,0,0,0.12)] ${className}`;
+  const cls = `inline-block shrink-0 rounded-[2px] shadow-[0_0_0_1px_rgba(0,0,0,0.12)] ${className}`;
   return code === "fr" ? (
-    <svg viewBox="0 0 60 40" className={n} aria-hidden="true">
+    <svg viewBox="0 0 60 40" className={cls} aria-hidden="true">
       <rect width="20" height="40" fill="#0055A4" />
       <rect x="20" width="20" height="40" fill="#fff" />
       <rect x="40" width="20" height="40" fill="#EF4135" />
     </svg>
   ) : code === "pt" ? (
-    <svg viewBox="0 0 60 40" className={n} aria-hidden="true">
+    <svg viewBox="0 0 60 40" className={cls} aria-hidden="true">
       <rect width="60" height="40" fill="#009C3B" />
       <path d="M30 6 53 20 30 34 7 20Z" fill="#FFDF00" />
       <circle cx="30" cy="20" r="8.5" fill="#002776" />
     </svg>
   ) : (
-    <svg viewBox="0 0 60 40" className={n} aria-hidden="true">
+    <svg viewBox="0 0 60 40" className={cls} aria-hidden="true">
       <rect width="60" height="40" fill="#012169" />
       <path d="M0 0 60 40M60 0 0 40" stroke="#fff" strokeWidth="8" />
       <path d="M0 0 60 40M60 0 0 40" stroke="#C8102E" strokeWidth="4" />
@@ -112,27 +113,27 @@ export default function App() {
     window.scrollTo(0, 0);
   }, [location.pathname]);
   useEffect(() => {
-    const t = seo[locale] || seo.fr;
-    document.title = t.title;
+    const meta = seo[locale] || seo.fr;
+    document.title = meta.title;
     document.documentElement.lang = locale;
-    const n = document.querySelector('meta[name="description"]');
-    n && n.setAttribute("content", t.description);
+    const descriptionTag = document.querySelector('meta[name="description"]');
+    descriptionTag && descriptionTag.setAttribute("content", meta.description);
   }, [locale]);
   useEffect(() => {
-    const e = () => setScrolled(window.scrollY > 60);
-    e();
-    window.addEventListener("scroll", e, {
+    const onScroll = () => setScrolled(window.scrollY > 60);
+    onScroll();
+    window.addEventListener("scroll", onScroll, {
       passive: true,
     });
-    return () => window.removeEventListener("scroll", e);
+    return () => window.removeEventListener("scroll", onScroll);
   }, []);
   useEffect(() => {
     if (!langOpen) return;
-    const e = (e) => {
-      langRef.current && !langRef.current.contains(e.target) && setLangOpen(false);
+    const onClickOutside = (event) => {
+      langRef.current && !langRef.current.contains(event.target) && setLangOpen(false);
     };
-    document.addEventListener("click", e);
-    return () => document.removeEventListener("click", e);
+    document.addEventListener("click", onClickOutside);
+    return () => document.removeEventListener("click", onClickOutside);
   }, [langOpen]);
   const labels = nav[locale];
   const destinations = [
@@ -153,6 +154,7 @@ export default function App() {
       label: "Cap d’Agde",
     },
   ];
+
   const transparent = (transparentHeaderPage || !scrolled) && !menuOpen;
   const barColor = transparent ? "bg-white" : "bg-[#141414]";
   const textColor = transparent ? "text-white" : "text-[#141414]";
@@ -166,16 +168,18 @@ export default function App() {
             type="button"
             aria-label={menuOpen ? labels.close : labels.menu}
             aria-expanded={menuOpen}
-            onClick={() => setMenuOpen((e) => !e)}
+            onClick={() => setMenuOpen((open) => !open)}
             className={`group flex items-center justify-self-start gap-3 ${textColor}`}
           >
             <span className="relative flex h-[11px] w-6 flex-col justify-between">
               <span
                 className={`h-px w-full transition-all duration-300 ${barColor} ${menuOpen ? "translate-y-[5px] rotate-45" : ""}`}
               />
+
               <span
                 className={`h-px w-full transition-all duration-300 ${barColor} ${menuOpen ? "opacity-0" : ""}`}
               />
+
               <span
                 className={`h-px w-full transition-all duration-300 ${barColor} ${menuOpen ? "-translate-y-[5px] -rotate-45" : ""}`}
               />
@@ -200,7 +204,7 @@ export default function App() {
                 type="button"
                 aria-haspopup="true"
                 aria-expanded={langOpen}
-                onClick={() => setLangOpen((e) => !e)}
+                onClick={() => setLangOpen((open) => !open)}
                 className={`label-caps flex items-center gap-2 ${textColor}`}
               >
                 <Flag code={locale} className="h-[12px] w-[18px] sm:h-[13px] sm:w-5" />
@@ -218,18 +222,18 @@ export default function App() {
               <div
                 className={`absolute right-0 top-full mt-4 w-44 border hairline bg-white py-2 shadow-[0_20px_50px_-20px_rgba(0,0,0,0.25)] transition-all duration-300 ${langOpen ? "visible translate-y-0 opacity-100" : "invisible -translate-y-2 opacity-0"}`}
               >
-                {languages.map((n) => (
+                {languages.map((lang) => (
                   <button
-                    key={n.code}
+                    key={lang.code}
                     type="button"
                     onClick={() => {
-                      setLocale(n.code);
+                      setLocale(lang.code);
                       setLangOpen(false);
                     }}
-                    className={`flex w-full items-center gap-3 px-5 py-2.5 text-left text-sm font-light text-[#3c3c3c] transition hover:bg-[#f7f5f0] ${locale === n.code ? "underline underline-offset-4" : ""}`}
+                    className={`flex w-full items-center gap-3 px-5 py-2.5 text-left text-sm font-light text-[#3c3c3c] transition hover:bg-[#f7f5f0] ${locale === lang.code ? "underline underline-offset-4" : ""}`}
                   >
-                    <Flag code={n.code} className="h-[13px] w-5" />
-                    {n.name}
+                    <Flag code={lang.code} className="h-[13px] w-5" />
+                    {lang.name}
                   </button>
                 ))}
               </div>
@@ -255,6 +259,7 @@ export default function App() {
         className={`fixed inset-0 z-40 bg-black/40 transition-opacity duration-500 ${menuOpen ? "opacity-100" : "pointer-events-none opacity-0"}`}
         onClick={() => setMenuOpen(false)}
       />
+
       <aside
         className={`fixed inset-y-0 left-0 z-40 flex w-full max-w-[440px] flex-col overflow-y-auto bg-white pt-[88px] transition-transform duration-700 [transition-timing-function:cubic-bezier(0.22,1,0.36,1)] sm:pt-[110px] ${menuOpen ? "translate-x-0" : "-translate-x-full"}`}
       >
@@ -266,19 +271,19 @@ export default function App() {
               label: labels.home,
             },
             ...destinations,
-          ].map((e, t) => {
-            const n = location.pathname === e.to;
+          ].map((item, index) => {
+            const active = location.pathname === item.to;
             return (
               <Link
-                key={e.to}
-                to={e.to}
+                key={item.to}
+                to={item.to}
                 onClick={() => setMenuOpen(false)}
                 style={{
-                  transitionDelay: menuOpen ? `${180 + t * 70}ms` : "0ms",
+                  transitionDelay: menuOpen ? `${180 + index * 70}ms` : "0ms",
                 }}
-                className={`font-display border-b hairline py-5 text-[26px] leading-none transition-all duration-700 ${menuOpen ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0"} ${n ? "text-[#0c1f1e]" : "text-[#3c3c3c] hover:text-[#0c1f1e]"}`}
+                className={`font-display border-b hairline py-5 text-[26px] leading-none transition-all duration-700 ${menuOpen ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0"} ${active ? "text-[#0c1f1e]" : "text-[#3c3c3c] hover:text-[#0c1f1e]"}`}
               >
-                {e.label}
+                {item.label}
               </Link>
             );
           })}

@@ -63,6 +63,7 @@ const partners = [
     label: "SDC",
   },
 ];
+
 export default function Footer({ locale, destinations = [] }) {
   const text = copy[locale] || copy.fr;
   return (
@@ -71,16 +72,20 @@ export default function Footer({ locale, destinations = [] }) {
         <div className="mb-14 flex flex-col items-center gap-8 border-b border-white/15 pb-10">
           <p className="eyebrow text-[10px] text-white/50">{text.partners}</p>
           <div className="flex flex-wrap items-center justify-center gap-x-10 gap-y-6">
-            {partners.map((e) => (
+            {partners.map((partner) => (
               <a
-                key={e.href}
-                href={e.href}
+                key={partner.href}
+                href={partner.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                title={e.label}
+                title={partner.label}
                 className="inline-flex items-center rounded-sm bg-white px-5 py-2.5 transition hover:opacity-85"
               >
-                <img src={e.logo} alt={e.label} className="h-6 w-auto object-contain sm:h-7" />
+                <img
+                  src={partner.logo}
+                  alt={partner.label}
+                  className="h-6 w-auto object-contain sm:h-7"
+                />
               </a>
             ))}
           </div>
@@ -106,13 +111,13 @@ export default function Footer({ locale, destinations = [] }) {
                   {text.home}
                 </Link>
               </li>
-              {destinations.map((e) => (
-                <li key={e.to}>
+              {destinations.map((destination) => (
+                <li key={destination.to}>
                   <Link
-                    to={e.to}
+                    to={destination.to}
                     className="text-[15px] font-light text-white/80 transition hover:text-white"
                   >
-                    {e.label}
+                    {destination.label}
                   </Link>
                 </li>
               ))}
