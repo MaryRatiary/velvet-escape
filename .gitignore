@@ -1,0 +1,8 @@
+# anciens builds accumulés sur le serveur (seul le bundle actif est versionné)
+assets/*
+!assets/index-b81f42d1.js
+!assets/index-C5Qx5jDu.css
+# doublons vidéo non référencés par le bundle (~95 Mo)
+/0702 (1).mp4
+/cap.mp4
+.DS_Store
