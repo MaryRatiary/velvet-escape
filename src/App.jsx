@@ -7,6 +7,7 @@ import AlterDoChao from "./pages/AlterDoChao";
 import BalnearioCamboriu from "./pages/BalnearioCamboriu";
 import CapDAgde from "./pages/CapDAgde";
 import NextTrip from "./pages/NextTrip";
+import CapDAgde2027 from "./pages/CapDAgde2027";
 import Footer from "./components/Footer";
 import ContactModal from "./components/ContactModal";
 
@@ -17,7 +18,11 @@ const nav = {
     book: "Réserver",
     home: "Accueil",
     close: "Fermer",
-    nextTrip: "Prochain voyage",
+    nextTrip: "Prochains voyages",
+    trips: [
+      { to: "/carnaval-2027", label: "Carnaval Brésil", badge: "Fév. 2027" },
+      { to: "/cap-dagde-2027", label: "Cap d’Agde", badge: "Juil. 2027" },
+    ],
   },
   pt: {
     menu: "Destinos",
@@ -25,7 +30,11 @@ const nav = {
     book: "Reservar",
     home: "Início",
     close: "Fechar",
-    nextTrip: "Próxima viagem",
+    nextTrip: "Próximas viagens",
+    trips: [
+      { to: "/carnaval-2027", label: "Carnaval Brasil", badge: "Fev. 2027" },
+      { to: "/cap-dagde-2027", label: "Cap d’Agde", badge: "Jul. 2027" },
+    ],
   },
   en: {
     menu: "Destinations",
@@ -33,7 +42,11 @@ const nav = {
     book: "Book now",
     home: "Home",
     close: "Close",
-    nextTrip: "Next trip",
+    nextTrip: "Next trips",
+    trips: [
+      { to: "/carnaval-2027", label: "Brazil Carnival", badge: "Feb 2027" },
+      { to: "/cap-dagde-2027", label: "Cap d’Agde", badge: "Jul 2027" },
+    ],
   },
 };
 const seo = {
@@ -105,6 +118,7 @@ export default function App() {
     "/balneario-camboriu",
     "/cap-dagde",
     "/carnaval-2027",
+    "/cap-dagde-2027",
   ].includes(location.pathname);
   const [prevPath, setPrevPath] = useState(location.pathname);
   prevPath !== location.pathname &&
@@ -287,19 +301,28 @@ export default function App() {
               </Link>
             );
           })}
-          <Link
-            to="/carnaval-2027"
-            onClick={() => setMenuOpen(false)}
-            style={{
-              transitionDelay: menuOpen ? "530ms" : "0ms",
-            }}
-            className={`mt-2 flex items-center gap-3 border-b hairline py-5 font-display text-[26px] leading-none transition-all duration-700 ${menuOpen ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0"} ${location.pathname === "/carnaval-2027" ? "text-[#a58a52]" : "text-[#a58a52] hover:text-[#0c1f1e]"}`}
+          <p
+            className={`eyebrow mt-6 text-[9px] text-[#a58a52] transition-all duration-700 ${menuOpen ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0"}`}
+            style={{ transitionDelay: menuOpen ? "500ms" : "0ms" }}
           >
             {labels.nextTrip}
-            <span className="eyebrow rounded-full border border-[#a58a52] px-2.5 py-1 text-[8px] text-[#a58a52]">
-              2027
-            </span>
-          </Link>
+          </p>
+          {labels.trips.map((trip, index) => (
+            <Link
+              key={trip.to}
+              to={trip.to}
+              onClick={() => setMenuOpen(false)}
+              style={{
+                transitionDelay: menuOpen ? `${530 + index * 70}ms` : "0ms",
+              }}
+              className={`flex items-center gap-3 border-b hairline py-5 font-display text-[26px] leading-none transition-all duration-700 ${menuOpen ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0"} ${location.pathname === trip.to ? "text-[#a58a52]" : "text-[#a58a52] hover:text-[#0c1f1e]"}`}
+            >
+              {trip.label}
+              <span className="eyebrow rounded-full border border-[#a58a52] px-2.5 py-1 text-[8px] text-[#a58a52]">
+                {trip.badge}
+              </span>
+            </Link>
+          ))}
           <button
             type="button"
             onClick={() => {
@@ -319,6 +342,7 @@ export default function App() {
         <Route path="/balneario-camboriu" element={<BalnearioCamboriu locale={locale} />} />
         <Route path="/cap-dagde" element={<CapDAgde locale={locale} />} />
         <Route path="/carnaval-2027" element={<NextTrip locale={locale} />} />
+        <Route path="/cap-dagde-2027" element={<CapDAgde2027 locale={locale} />} />
         <Route path="*" element={<Home locale={locale} />} />
       </Routes>
       <Footer locale={locale} destinations={destinations} />

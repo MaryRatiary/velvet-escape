@@ -19,6 +19,12 @@ const copy = {
     featuredText:
       "Du 5 au 12 février 2027 · 7 nuits au Villamor Prime · près de 90 couples internationaux.",
     featuredCta: "Découvrir le voyage",
+    featured2Tag: "Prochain voyage confirmé",
+    featured2Title: "Cap d’Agde, France — Été 2027",
+    featured2Text:
+      "Du 13 au 20 juillet 2027 · le plus grand village naturiste du monde · en partenariat avec Villamor Prime.",
+    featured2Cta: "Découvrir le voyage",
+    featured2Flyer: "/public_html/flyers/cap-dagde-2027-fr-recto.jpg",
     bannerTitle: "Avant même que vous ne pensiez à le demander, tout est déjà prêt.",
     contact: "Nous contacter",
     cardTags: [
@@ -43,6 +49,12 @@ const copy = {
     featuredText:
       "De 5 a 12 de fevereiro de 2027 · 7 noites no Villamor Prime · quase 90 casais internacionais.",
     featuredCta: "Descobrir a viagem",
+    featured2Tag: "Próxima viagem confirmada",
+    featured2Title: "Cap d’Agde, França — Verão 2027",
+    featured2Text:
+      "De 13 a 20 de julho de 2027 · a maior vila naturista do mundo · em parceria com Villamor Prime.",
+    featured2Cta: "Descobrir a viagem",
+    featured2Flyer: "/public_html/flyers/cap-dagde-2027-pt-recto.jpg",
     bannerTitle: "Antes mesmo de você pensar em pedir, tudo já está pronto.",
     contact: "Fale conosco",
     cardTags: [
@@ -67,6 +79,12 @@ const copy = {
     featuredText:
       "From 5 to 12 February 2027 · 7 nights at Villamor Prime · nearly 90 international couples.",
     featuredCta: "Discover the trip",
+    featured2Tag: "Next trip confirmed",
+    featured2Title: "Cap d’Agde, France — Summer 2027",
+    featured2Text:
+      "July 13 to 20, 2027 · the world’s largest naturist village · in partnership with Villamor Prime.",
+    featured2Cta: "Discover the trip",
+    featured2Flyer: "/public_html/flyers/cap-dagde-2027-en-recto.jpg",
     bannerTitle: "Before you even think to ask, everything is already done.",
     contact: "Contact us",
     cardTags: [
@@ -230,6 +248,36 @@ export default function Home({ locale }) {
               </Link>
               <SponsorBadge className="mt-10 !items-start" />
             </div>
+          </div>
+        </div>
+      </section>
+      <section className="bg-[#f7f5f0] px-6 py-24 sm:py-28">
+        <div className="mx-auto max-w-5xl">
+          <div className="grid items-center gap-12 lg:grid-cols-2">
+            <div data-reveal>
+              <p className="eyebrow text-[10px] text-[#a58a52]">{text.featured2Tag}</p>
+              <h2 className="mt-6 font-display text-3xl leading-[1.15] text-[#141414] sm:text-4xl text-balance">
+                {text.featured2Title}
+              </h2>
+              <p className="mt-6 text-[15px] font-light leading-8 text-[#3c3c3c]">
+                {text.featured2Text}
+              </p>
+              <Link to="/cap-dagde-2027" className="btn-filled mt-9">
+                {text.featured2Cta}
+              </Link>
+            </div>
+            <Link
+              to="/cap-dagde-2027"
+              data-reveal
+              className="group block overflow-hidden rounded-sm shadow-[0_24px_60px_-30px_rgba(0,0,0,0.5)]"
+            >
+              <img
+                src={text.featured2Flyer}
+                alt={text.featured2Title}
+                loading="lazy"
+                className="img-zoom h-auto w-full object-contain max-md:max-h-[420px]"
+              />
+            </Link>
           </div>
         </div>
       </section>
