@@ -1,27 +1,49 @@
-# Velvet Escapes — site déployé (velvet-escapes.com)
+# Velvet Escapes — velvet-escapes.com
 
-Snapshot du dossier `public_html/` tel qu'il est servi sur Hostinger (2026-08-17).
+Site vitrine (voyages premium Europe / Brésil). SPA React, aucun backend.
 
 ## Stack
-- React 19 + React Router, buildé avec Vite (build de dev : `jsxDEV`, non minifié) ; Tailwind CSS
-- SPA statique, aucun backend : contact via WhatsApp (`wa.me`), routing via `.htaccess`
-- Hébergement Hostinger mutualisé + CDN hcdn (assets `/assets/*.js|css` en cache immutable 1 an, `index.html` en no-cache)
+- **React 19** + **React Router 7** (`react-router-dom`)
+- **Vite 7** (`@vitejs/plugin-react`)
+- **Tailwind CSS 4** (`@tailwindcss/vite`) + utilitaires maison dans `src/index.css` (`.eyebrow`, `.label-caps`, `.btn-*`, `.reveal`, animations)
+- Polices Google : Marcellus (titres), Archivo (labels), Lato (texte)
+- Contact : WhatsApp (`wa.me`) et e-mail, via `src/lib/contact.js` et `<ContactModal />`
+- Hébergement : Hostinger mutualisé (statique) + CDN
 
-> Le code source (`src/*.jsx`) n'est pas sur le serveur : ce dépôt contient le **build**. Les modifications (partenaires du footer, liens) sont faites directement dans `assets/index-*.js`.
+## Structure
+```
+index.html                 point d'entrée Vite
+public/                    servi tel quel (chemins /public_html/... conservés)
+  public_html/             photos, logos partenaires, vidéos
+  video page d'acceuil.mp4 vidéo hero de la home
+  favicon*, .htaccess      rewrite SPA + règles de cache
+src/
+  main.jsx                 montage React (BrowserRouter)
+  App.jsx                  header, menu, sélecteur de langue (fr/pt/en), routes, SEO
+  index.css                Tailwind + styles maison
+  components/
+    DestinationPage.jsx    gabarit commun des pages destination
+    Footer.jsx             footer + partenaires (Opium, Villamor, Liberty, SVAKOM, SDC)
+    ContactModal.jsx       modale de contact (WhatsApp / e-mail)
+  pages/
+    Home.jsx, NextTrip.jsx (/carnaval-2027)
+    VillamorPrime.jsx, AlterDoChao.jsx, BalnearioCamboriu.jsx, CapDAgde.jsx  (données + <DestinationPage />)
+  hooks/useReveal.js       apparition au scroll (IntersectionObserver)
+  lib/contact.js           numéro WhatsApp, e-mail, openContact()
+```
 
-## Contenu
-- `index.html` — point d'entrée, référence le bundle actif (`assets/index-b81f42d1.js`, `assets/index-C5Qx5jDu.css`)
-- `assets/` — bundle JS + CSS actif uniquement (les anciens builds accumulés sur le serveur sont ignorés via `.gitignore`)
-- `public_html/` — images, logos partenaires (`opium-logo.png`, `villamor-logo.jpg`, `liberty-logo.jpg`, `svakom_logo.jpg`, `sdc-logo.png`), vidéos (`cap.mp4`, `.MOV`), photos `appart/`
-- `video page d'acceuil.mp4` — vidéo hero de la home
-- `favicon*`, `apple-touch-icon.png`, `icons.svg`
-- `.htaccess` — rewrite SPA + règles de cache
-- `index.php`, `style.css`, `*.jpg` à la racine — restes de l'ancien site statique, non utilisés par l'app React
+## Développer
+```bash
+npm install
+npm run dev        # http://localhost:5173
+npm run build      # -> dist/
+npm run preview
+```
 
-Non versionné : `0702 (1).mp4` et `cap.mp4` à la racine (doublons non référencés par le bundle, ~95 Mo).
+## Déployer sur Hostinger
+1. `npm run build`
+2. Envoyer le contenu de `dist/` dans `domains/velvet-escapes.com/public_html/` (SSH port 65002, user `u191940270`), en conservant `.htaccess` et les médias de `public/`.
+3. Vite génère un nouveau hash pour `assets/index-*.js|css` à chaque build → le CDN (cache immutable 1 an) sert la nouvelle version dès que `index.html` (no-cache) est remplacé. Ne jamais réutiliser un nom d'asset déjà servi.
 
-## Déployer une modification
-1. Éditer `assets/index-b81f42d1.js` (ou re-builder depuis la source).
-2. **Publier le JS sous un nouveau nom** (ex. `index-b81f42d2.js`) — le CDN cache les assets 1 an, un nom déjà servi ne sera jamais rafraîchi.
-3. Mettre à jour la balise `<script>` dans `index.html`.
-4. Envoyer sur Hostinger : `ssh -p 65002 u191940270@147.93.54.98`, dossier `domains/velvet-escapes.com/public_html/`.
+## Note sur l'origine du code
+Le code source original n'était pas disponible : ce projet a été **reconstruit le 2026-08-17 à partir du bundle de développement déployé** (non minifié, avec noms de fichiers). Le rendu du build est identique au site en ligne (DOM vérifié page par page). Les noms des composants, fichiers, données et props sont fidèles ; certaines variables locales (`e`, `n`, `i`…) dans les pages ont gardé leur nom court issu du bundle.
