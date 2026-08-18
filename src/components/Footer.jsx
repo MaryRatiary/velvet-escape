@@ -67,11 +67,14 @@ const partners = [
 export default function Footer({ locale, destinations = [] }) {
   const text = copy[locale] || copy.fr;
   return (
-    <footer className="bg-[#0c1f1e] text-white">
-      <div className="mx-auto max-w-[1600px] px-6 py-16 sm:px-10 sm:py-20">
-        <div className="mb-14 flex flex-col items-center gap-8 border-b border-white/15 pb-10">
-          <p className="eyebrow text-[10px] text-white/50">{text.partners}</p>
-          <div className="flex flex-wrap items-center justify-center gap-x-10 gap-y-6">
+    <footer className="bg-[#0c1f1e] text-white border-t border-[#c5a059]/20">
+      <div className="mx-auto max-w-[1600px] px-6 py-16 sm:px-10 sm:py-24">
+        {/* Partner Logos Strip */}
+        <div className="mb-16 flex flex-col items-center gap-8 border-b border-white/10 pb-12">
+          <p className="eyebrow text-[10px] text-[#c5a059] tracking-[0.3em]">
+            {text.partners}
+          </p>
+          <div className="flex flex-wrap items-center justify-center gap-4 sm:gap-6">
             {partners.map((partner) => (
               <a
                 key={partner.href}
@@ -79,7 +82,7 @@ export default function Footer({ locale, destinations = [] }) {
                 target="_blank"
                 rel="noopener noreferrer"
                 title={partner.label}
-                className="inline-flex items-center rounded-sm bg-white px-5 py-2.5 transition hover:opacity-85"
+                className="inline-flex items-center rounded-xl bg-white/95 px-5 py-3 transition-all duration-300 hover:bg-white hover:scale-105 hover:shadow-[0_10px_25px_rgba(197,160,89,0.3)] border border-white/20"
               >
                 <img
                   src={partner.logo}
@@ -90,23 +93,25 @@ export default function Footer({ locale, destinations = [] }) {
             ))}
           </div>
         </div>
+
+        {/* Footer Main Links */}
         <div className="grid gap-14 md:grid-cols-[1.4fr_1fr_1fr]">
           <div>
-            <p className="font-display text-[26px] uppercase leading-none tracking-[0.38em]">
+            <p className="font-display text-[26px] uppercase leading-none tracking-[0.38em] text-white">
               Velvet
             </p>
-            <p className="eyebrow mt-2 text-[9px] text-white/70">Escapes</p>
-            <p className="mt-8 max-w-xs text-sm font-light leading-7 text-white/60">
+            <p className="eyebrow mt-2 text-[9px] text-[#c5a059]">Escapes</p>
+            <p className="mt-6 max-w-xs text-sm font-light leading-7 text-white/60">
               {text.tagline}
             </p>
           </div>
           <div>
-            <p className="eyebrow text-[10px] text-white/50">{text.destinations}</p>
+            <p className="eyebrow text-[10px] text-[#c5a059] tracking-[0.25em]">{text.destinations}</p>
             <ul className="mt-6 space-y-3.5">
               <li>
                 <Link
                   to="/"
-                  className="text-[15px] font-light text-white/80 transition hover:text-white"
+                  className="text-[15px] font-light text-white/80 transition hover:text-[#c5a059]"
                 >
                   {text.home}
                 </Link>
@@ -115,7 +120,7 @@ export default function Footer({ locale, destinations = [] }) {
                 <li key={destination.to}>
                   <Link
                     to={destination.to}
-                    className="text-[15px] font-light text-white/80 transition hover:text-white"
+                    className="text-[15px] font-light text-white/80 transition hover:text-[#c5a059]"
                   >
                     {destination.label}
                   </Link>
@@ -124,20 +129,21 @@ export default function Footer({ locale, destinations = [] }) {
             </ul>
           </div>
           <div>
-            <p className="eyebrow text-[10px] text-white/50">{text.contact}</p>
+            <p className="eyebrow text-[10px] text-[#c5a059] tracking-[0.25em]">{text.contact}</p>
             <ul className="mt-6 space-y-3.5">
               <li>
                 <a
                   href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text.waText)}`}
-                  className="text-[15px] font-light text-white/80 transition hover:text-white"
+                  className="text-[15px] font-light text-white/80 transition hover:text-[#c5a059] flex items-center gap-2"
                 >
-                  {text.whatsapp}
+                  <span>WhatsApp</span>
+                  <span className="text-xs text-[#c5a059]">↗</span>
                 </a>
               </li>
               <li>
                 <a
                   href={`mailto:${text.email}`}
-                  className="text-[15px] font-light text-white/80 transition hover:text-white"
+                  className="text-[15px] font-light text-white/80 transition hover:text-[#c5a059]"
                 >
                   {text.email}
                 </a>
@@ -145,8 +151,9 @@ export default function Footer({ locale, destinations = [] }) {
             </ul>
           </div>
         </div>
-        <div className="mt-16 border-t border-white/15 pt-8">
-          <p className="label-caps text-white/40">
+
+        <div className="mt-16 border-t border-white/10 pt-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <p className="label-caps text-white/40 text-[10px]">
             {"© "}
             {new Date().getFullYear()}
             {" Velvet Escapes — "}

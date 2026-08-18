@@ -6,10 +6,16 @@
   color-scheme: light;
   --white: #fff;
   --cream: #f7f5f0;
+  --cream-dark: #eeeade;
   --dark: #0c1f1e;
+  --dark-accent: #132d2b;
   --ink: #141414;
   --gray: #3c3c3c;
   --line: #cdcdcd;
+  --line-subtle: #e8e5de;
+  --gold: #c5a059;
+  --gold-dark: #a58a52;
+  --gold-light: #e5d3ab;
   color: var(--ink);
   text-rendering: optimizelegibility;
   -webkit-font-smoothing: antialiased;
@@ -39,8 +45,8 @@ html {
   overflow-x: hidden;
 }
 ::selection {
-  color: var(--ink);
-  background: #0c1f1e1f;
+  color: #fff;
+  background: var(--dark);
 }
 h1,
 h2,
@@ -69,7 +75,7 @@ textarea {
 @keyframes appeared {
   0% {
     opacity: 0;
-    transform: translateY(10%);
+    transform: translateY(16px);
   }
   to {
     opacity: 1;
@@ -90,6 +96,14 @@ textarea {
   }
   to {
     transform: scale(1);
+  }
+}
+@keyframes float-subtle {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -130,6 +144,40 @@ textarea {
     background: var(--line);
     height: 1px;
   }
+  .rule-bronze {
+    background: linear-gradient(90deg, transparent, var(--gold-dark), transparent);
+    height: 1px;
+  }
+  .gold-gradient-text {
+    background: linear-gradient(135deg, #e5d3ab 0%, #c5a059 50%, #a58a52 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .glass-card {
+    background: rgba(255, 255, 255, 0.06);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+  }
+  .glass-card-dark {
+    background: rgba(12, 31, 30, 0.75);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(197, 160, 89, 0.25);
+  }
+  .glass-pill {
+    background: rgba(255, 255, 255, 0.18);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+  }
+  .card-hover-lift {
+    transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.5s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.5s ease;
+  }
+  .card-hover-lift:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 24px 48px -12px rgba(12, 31, 30, 0.18);
+  }
   .btn-filled {
     border: 1px solid var(--dark);
     background: var(--dark);
@@ -143,21 +191,24 @@ textarea {
     font-size: 11px;
     font-weight: 400;
     transition:
-      background-color 0.4s,
-      color 0.4s,
-      border-color 0.4s;
+      background-color 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+      color 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+      border-color 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+      transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
     display: inline-flex;
+    cursor: pointer;
   }
   .btn-filled:hover {
     color: var(--dark);
-    background: 0 0;
+    background: transparent;
+    transform: translateY(-1px);
   }
   .btn-outline {
     border: 1px solid var(--dark);
     color: var(--dark);
     text-transform: uppercase;
     letter-spacing: 0.2em;
-    background: 0 0;
+    background: transparent;
     justify-content: center;
     align-items: center;
     padding: 1rem 2.2rem;
@@ -165,20 +216,23 @@ textarea {
     font-size: 11px;
     font-weight: 400;
     transition:
-      background-color 0.4s,
-      color 0.4s;
+      background-color 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+      color 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+      transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
     display: inline-flex;
+    cursor: pointer;
   }
   .btn-outline:hover {
     background: var(--dark);
     color: #fff;
+    transform: translateY(-1px);
   }
   .btn-outline-light {
     color: #fff;
     text-transform: uppercase;
     letter-spacing: 0.2em;
-    background: 0 0;
-    border: 1px solid #fff;
+    background: transparent;
+    border: 1px solid rgba(255, 255, 255, 0.8);
     justify-content: center;
     align-items: center;
     padding: 1rem 2.2rem;
@@ -186,13 +240,18 @@ textarea {
     font-size: 11px;
     font-weight: 400;
     transition:
-      background-color 0.4s,
-      color 0.4s;
+      background-color 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+      color 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+      border-color 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+      transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
     display: inline-flex;
+    cursor: pointer;
   }
   .btn-outline-light:hover {
     color: var(--dark);
     background: #fff;
+    border-color: #fff;
+    transform: translateY(-1px);
   }
   .btn-filled-light {
     color: var(--dark);
@@ -207,13 +266,39 @@ textarea {
     font-size: 11px;
     font-weight: 400;
     transition:
-      background-color 0.4s,
-      color 0.4s;
+      background-color 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+      color 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+      border-color 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+      transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
     display: inline-flex;
+    cursor: pointer;
   }
   .btn-filled-light:hover {
     color: #fff;
-    background: 0 0;
+    background: transparent;
+    transform: translateY(-1px);
+  }
+  .btn-gold {
+    color: #0c1f1e;
+    text-transform: uppercase;
+    letter-spacing: 0.2em;
+    background: linear-gradient(135deg, #e5d3ab 0%, #c5a059 100%);
+    border: 1px solid var(--gold);
+    justify-content: center;
+    align-items: center;
+    padding: 1rem 2.2rem;
+    font-family: Archivo, sans-serif;
+    font-size: 11px;
+    font-weight: 500;
+    transition:
+      box-shadow 0.4s ease,
+      transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    display: inline-flex;
+    cursor: pointer;
+  }
+  .btn-gold:hover {
+    box-shadow: 0 10px 25px -5px rgba(197, 160, 89, 0.5);
+    transform: translateY(-2px);
   }
   .link-caps {
     text-transform: uppercase;
@@ -229,22 +314,22 @@ textarea {
     transition: transform 1.6s cubic-bezier(0.19, 1, 0.22, 1);
   }
   .group:hover .img-zoom {
-    transform: scale(1.05);
+    transform: scale(1.06);
   }
   .reveal {
     opacity: 0;
     will-change: opacity, transform;
     transition:
-      opacity 0.9s,
-      transform 0.9s;
-    transform: translateY(10%);
+      opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1),
+      transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+    transform: translateY(20px);
   }
   .reveal-in {
     opacity: 1;
     transform: none;
   }
   .animate-appeared {
-    animation: 1s both appeared;
+    animation: 1s cubic-bezier(0.16, 1, 0.3, 1) both appeared;
   }
   .animate-fade-in {
     animation: 1.8s both fade-in;
@@ -253,15 +338,15 @@ textarea {
     animation: 2.6s cubic-bezier(0.22, 1, 0.36, 1) both hero-zoom;
   }
   .a-delay-1 {
-    animation-delay: 0.25s;
+    animation-delay: 0.2s;
   }
   .a-delay-2 {
-    animation-delay: 0.55s;
+    animation-delay: 0.45s;
   }
   .a-delay-3 {
-    animation-delay: 0.85s;
+    animation-delay: 0.7s;
   }
   .a-delay-4 {
-    animation-delay: 1.15s;
+    animation-delay: 0.95s;
   }
 }

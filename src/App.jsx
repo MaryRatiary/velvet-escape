@@ -108,7 +108,6 @@ function Flag({ code, className = "" }) {
 export default function App() {
   const [locale, setLocale] = useState("fr");
   const [scrolled, setScrolled] = useState(false);
-  const [menuOpen, setMenuOpen] = useState(false);
   const [langOpen, setLangOpen] = useState(false);
   const langRef = useRef(null);
   const location = useLocation();
@@ -121,8 +120,10 @@ export default function App() {
     "/cap-dagde-2027",
   ].includes(location.pathname);
   const [prevPath, setPrevPath] = useState(location.pathname);
-  prevPath !== location.pathname &&
-    (setPrevPath(location.pathname), setMenuOpen(false), setLangOpen(false));
+  if (prevPath !== location.pathname) {
+    setPrevPath(location.pathname);
+    setLangOpen(false);
+  }
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [location.pathname]);
@@ -169,57 +170,136 @@ export default function App() {
     },
   ];
 
-  const transparent = (transparentHeaderPage || !scrolled) && !menuOpen;
-  const barColor = transparent ? "bg-white" : "bg-[#141414]";
-  const textColor = transparent ? "text-white" : "text-[#141414]";
+  const transparent = transparentHeaderPage && !scrolled;
+  const textColor = "text-white";
   return (
     <div className="min-h-screen">
       <header
-        className={`fixed inset-x-0 top-0 z-50 transition-colors duration-500 ${transparent ? "bg-gradient-to-b from-black/45 to-transparent" : "border-b hairline bg-white"}`}
+        className={`fixed inset-x-0 top-0 z-50 transition-all duration-500 ${
+          transparent
+            ? "bg-gradient-to-b from-black/70 via-black/30 to-transparent"
+            : "bg-gradient-to-b from-[#0c1f1e]/85 via-[#0c1f1e]/50 to-transparent backdrop-blur-md"
+        }`}
       >
-        <div className="mx-auto grid h-[64px] max-w-[1600px] grid-cols-[1fr_auto_1fr] items-center px-4 sm:h-[84px] sm:px-8">
-          <button
-            type="button"
-            aria-label={menuOpen ? labels.close : labels.menu}
-            aria-expanded={menuOpen}
-            onClick={() => setMenuOpen((open) => !open)}
-            className={`group flex items-center justify-self-start gap-3 ${textColor}`}
-          >
-            <span className="relative flex h-[11px] w-6 flex-col justify-between">
-              <span
-                className={`h-px w-full transition-all duration-300 ${barColor} ${menuOpen ? "translate-y-[5px] rotate-45" : ""}`}
-              />
-
-              <span
-                className={`h-px w-full transition-all duration-300 ${barColor} ${menuOpen ? "opacity-0" : ""}`}
-              />
-
-              <span
-                className={`h-px w-full transition-all duration-300 ${barColor} ${menuOpen ? "-translate-y-[5px] -rotate-45" : ""}`}
-              />
+        <div className="mx-auto flex h-[72px] max-w-[1600px] items-center justify-between px-4 sm:h-[84px] sm:px-8">
+          {/* Left: Brand Monogram + Title */}
+          <Link to="/" className={`flex items-center gap-3 ${textColor} group`}>
+            <span className="flex h-9 w-9 items-center justify-center rounded-full border border-current/30 font-display text-[11px] font-semibold tracking-widest text-[#c5a059] group-hover:scale-105 group-hover:border-[#c5a059] transition-all">
+              VE
             </span>
-            <span className="label-caps hidden sm:inline">{labels.menu}</span>
-          </button>
-          <Link
-            to="/"
-            onClick={() => setMenuOpen(false)}
-            className={`px-3 text-center ${textColor}`}
-          >
-            <span className="font-display block text-[18px] uppercase leading-none tracking-[0.3em] sm:text-[26px] sm:tracking-[0.38em]">
-              Velvet
-            </span>
-            <span className="eyebrow mt-1 block text-[8px] opacity-85 sm:mt-1.5 sm:text-[9px]">
-              Escapes
-            </span>
+            <div>
+              <span className="font-display block text-[18px] uppercase leading-none tracking-[0.38em] sm:text-[22px]">
+                Velvet
+              </span>
+              <span className="eyebrow mt-0.5 block text-[7.5px] opacity-85 sm:text-[8.5px] tracking-[0.28em]">
+                Escapes
+              </span>
+            </div>
           </Link>
-          <div className="flex items-center justify-self-end gap-3 sm:gap-6">
+
+          {/* Center: Dropdown Navbar (Accueil, Destinations, Prochains Voyages) */}
+          <nav className="flex items-center gap-5 sm:gap-8 text-[11px] font-medium tracking-[0.2em] uppercase">
+            {/* Accueil */}
+            <Link
+              to="/"
+              className={`transition hover:text-[#c5a059] ${textColor} ${
+                location.pathname === "/" ? "text-[#c5a059] font-semibold" : "opacity-90"
+              }`}
+            >
+              {labels.home}
+            </Link>
+
+            {/* Destinations Dropdown */}
+            <div className="relative group py-2">
+              <button
+                type="button"
+                className={`flex items-center gap-1.5 transition hover:text-[#c5a059] ${textColor} opacity-90`}
+              >
+                <span>{labels.menu}</span>
+                <svg
+                  width="8"
+                  height="5"
+                  viewBox="0 0 10 6"
+                  fill="none"
+                  className="transition-transform duration-300 group-hover:rotate-180"
+                >
+                  <path d="M1 1l4 4 4-4" stroke="currentColor" strokeWidth="1.2" />
+                </svg>
+              </button>
+
+              {/* Dropdown Menu Box */}
+              <div className="absolute left-1/2 -translate-x-1/2 top-full pt-3 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 z-50">
+                <div className="w-56 rounded-2xl border border-white/20 bg-[#0c1f1e]/95 p-2 backdrop-blur-xl shadow-[0_20px_50px_rgba(0,0,0,0.5)]">
+                  {destinations.map((dest) => (
+                    <Link
+                      key={dest.to}
+                      to={dest.to}
+                      className={`flex items-center justify-between rounded-xl px-4 py-2.5 text-[11px] tracking-wider transition ${
+                        location.pathname === dest.to
+                          ? "bg-[#c5a059]/20 text-[#c5a059] font-semibold"
+                          : "text-white/80 hover:bg-white/10 hover:text-[#c5a059]"
+                      }`}
+                    >
+                      <span>{dest.label}</span>
+                      <span className="text-[10px] opacity-60">→</span>
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            {/* Prochains Voyages Dropdown */}
+            <div className="relative group py-2">
+              <button
+                type="button"
+                className={`flex items-center gap-1.5 transition hover:text-[#c5a059] ${textColor} opacity-90`}
+              >
+                <span>{labels.nextTrip}</span>
+                <svg
+                  width="8"
+                  height="5"
+                  viewBox="0 0 10 6"
+                  fill="none"
+                  className="transition-transform duration-300 group-hover:rotate-180"
+                >
+                  <path d="M1 1l4 4 4-4" stroke="currentColor" strokeWidth="1.2" />
+                </svg>
+              </button>
+
+              {/* Dropdown Menu Box */}
+              <div className="absolute left-1/2 -translate-x-1/2 top-full pt-3 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 z-50">
+                <div className="w-64 rounded-2xl border border-white/20 bg-[#0c1f1e]/95 p-2 backdrop-blur-xl shadow-[0_20px_50px_rgba(0,0,0,0.5)]">
+                  {labels.trips.map((trip) => (
+                    <Link
+                      key={trip.to}
+                      to={trip.to}
+                      className={`flex items-center justify-between rounded-xl px-4 py-2.5 text-[11px] tracking-wider transition ${
+                        location.pathname === trip.to
+                          ? "bg-[#c5a059]/20 text-[#c5a059] font-semibold"
+                          : "text-white/80 hover:bg-white/10 hover:text-[#c5a059]"
+                      }`}
+                    >
+                      <span>{trip.label}</span>
+                      <span className="rounded-full bg-[#c5a059]/20 px-2 py-0.5 text-[9px] text-[#c5a059] font-medium border border-[#c5a059]/30">
+                        {trip.badge}
+                      </span>
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </nav>
+
+          {/* Right: Language Selector + Enhanced Contact & Reserve Buttons */}
+          <div className="flex items-center gap-3 sm:gap-4">
+            {/* Language Selector */}
             <div className="relative" ref={langRef}>
               <button
                 type="button"
                 aria-haspopup="true"
                 aria-expanded={langOpen}
                 onClick={() => setLangOpen((open) => !open)}
-                className={`label-caps flex items-center gap-2 ${textColor}`}
+                className={`label-caps flex items-center gap-2 ${textColor} hover:text-[#c5a059] transition`}
               >
                 <Flag code={locale} className="h-[12px] w-[18px] sm:h-[13px] sm:w-5" />
                 <span className="hidden sm:inline">{locale}</span>
@@ -234,7 +314,9 @@ export default function App() {
                 </svg>
               </button>
               <div
-                className={`absolute right-0 top-full mt-4 w-44 border hairline bg-white py-2 shadow-[0_20px_50px_-20px_rgba(0,0,0,0.25)] transition-all duration-300 ${langOpen ? "visible translate-y-0 opacity-100" : "invisible -translate-y-2 opacity-0"}`}
+                className={`absolute right-0 top-full mt-4 w-44 border hairline bg-white py-2 shadow-[0_20px_50px_-20px_rgba(0,0,0,0.25)] transition-all duration-300 z-50 ${
+                  langOpen ? "visible translate-y-0 opacity-100" : "invisible -translate-y-2 opacity-0"
+                }`}
               >
                 {languages.map((lang) => (
                   <button
@@ -244,7 +326,9 @@ export default function App() {
                       setLocale(lang.code);
                       setLangOpen(false);
                     }}
-                    className={`flex w-full items-center gap-3 px-5 py-2.5 text-left text-sm font-light text-[#3c3c3c] transition hover:bg-[#f7f5f0] ${locale === lang.code ? "underline underline-offset-4" : ""}`}
+                    className={`flex w-full items-center gap-3 px-5 py-2.5 text-left text-sm font-light text-[#3c3c3c] transition hover:bg-[#f7f5f0] ${
+                      locale === lang.code ? "underline underline-offset-4 font-medium text-[#c5a059]" : ""
+                    }`}
                   >
                     <Flag code={lang.code} className="h-[13px] w-5" />
                     {lang.name}
@@ -252,89 +336,28 @@ export default function App() {
                 ))}
               </div>
             </div>
+
+            {/* Contact Button (Matching Magazine Rectangular Style) */}
             <button
               type="button"
               onClick={openContact}
-              className={`label-caps hidden md:inline ${textColor}`}
+              className="btn-outline-light h-9 px-4 text-[10px] sm:text-[11px] tracking-[0.18em] font-medium uppercase inline-flex items-center justify-center transition-all duration-300 !py-0"
             >
               {labels.contact}
             </button>
+
+            {/* Réserver CTA Button (Matching Magazine Gold Style) */}
             <button
               type="button"
               onClick={openContact}
-              className={`hidden sm:inline-flex ${transparent ? "btn-outline-light" : "btn-filled"} !px-4 !py-2 !text-[10px] !tracking-[0.16em]`}
+              className="btn-gold h-9 px-4 text-[10px] sm:text-[11px] tracking-[0.18em] font-semibold uppercase inline-flex items-center justify-center gap-1.5 shadow-[0_4px_15px_rgba(197,160,89,0.3)] transition-all duration-300"
             >
-              {labels.book}
+              <span>{labels.book}</span>
+              <span className="text-[9px]">✦</span>
             </button>
           </div>
         </div>
       </header>
-      <div
-        className={`fixed inset-0 z-40 bg-black/40 transition-opacity duration-500 ${menuOpen ? "opacity-100" : "pointer-events-none opacity-0"}`}
-        onClick={() => setMenuOpen(false)}
-      />
-
-      <aside
-        className={`fixed inset-y-0 left-0 z-40 flex w-full max-w-[440px] flex-col overflow-y-auto bg-white pt-[88px] transition-transform duration-700 [transition-timing-function:cubic-bezier(0.22,1,0.36,1)] sm:pt-[110px] ${menuOpen ? "translate-x-0" : "-translate-x-full"}`}
-      >
-        <nav className="flex flex-col px-10 sm:px-14">
-          <p className="eyebrow mb-8 text-[10px] text-[#3c3c3c]">{labels.menu}</p>
-          {[
-            {
-              to: "/",
-              label: labels.home,
-            },
-            ...destinations,
-          ].map((item, index) => {
-            const active = location.pathname === item.to;
-            return (
-              <Link
-                key={item.to}
-                to={item.to}
-                onClick={() => setMenuOpen(false)}
-                style={{
-                  transitionDelay: menuOpen ? `${180 + index * 70}ms` : "0ms",
-                }}
-                className={`font-display border-b hairline py-5 text-[26px] leading-none transition-all duration-700 ${menuOpen ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0"} ${active ? "text-[#0c1f1e]" : "text-[#3c3c3c] hover:text-[#0c1f1e]"}`}
-              >
-                {item.label}
-              </Link>
-            );
-          })}
-          <p
-            className={`eyebrow mt-6 text-[9px] text-[#a58a52] transition-all duration-700 ${menuOpen ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0"}`}
-            style={{ transitionDelay: menuOpen ? "500ms" : "0ms" }}
-          >
-            {labels.nextTrip}
-          </p>
-          {labels.trips.map((trip, index) => (
-            <Link
-              key={trip.to}
-              to={trip.to}
-              onClick={() => setMenuOpen(false)}
-              style={{
-                transitionDelay: menuOpen ? `${530 + index * 70}ms` : "0ms",
-              }}
-              className={`flex items-center gap-3 border-b hairline py-5 font-display text-[26px] leading-none transition-all duration-700 ${menuOpen ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0"} ${location.pathname === trip.to ? "text-[#a58a52]" : "text-[#a58a52] hover:text-[#0c1f1e]"}`}
-            >
-              {trip.label}
-              <span className="eyebrow rounded-full border border-[#a58a52] px-2.5 py-1 text-[8px] text-[#a58a52]">
-                {trip.badge}
-              </span>
-            </Link>
-          ))}
-          <button
-            type="button"
-            onClick={() => {
-              setMenuOpen(false);
-              openContact();
-            }}
-            className={`btn-filled mt-10 self-start transition-all delay-500 duration-700 ${menuOpen ? "opacity-100" : "opacity-0"}`}
-          >
-            {labels.book}
-          </button>
-        </nav>
-      </aside>
       <Routes>
         <Route path="/" element={<Home locale={locale} />} />
         <Route path="/villamor-prime" element={<VillamorPrime locale={locale} />} />
