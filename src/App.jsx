@@ -49,6 +49,7 @@ const nav = {
     ],
   },
 };
+
 const seo = {
   fr: {
     title: "Velvet Escapes | Voyages premium et expériences exclusives",
@@ -66,6 +67,7 @@ const seo = {
       "Velvet Escapes offers premium journeys across Europe and Brazil, with exclusive destinations, high-end accommodation and VIP experiences.",
   },
 };
+
 const languages = [
   {
     code: "fr",
@@ -105,12 +107,16 @@ function Flag({ code, className = "" }) {
     </svg>
   );
 }
+
 export default function App() {
   const [locale, setLocale] = useState("fr");
   const [scrolled, setScrolled] = useState(false);
+  const [showScrollTop, setShowScrollTop] = useState(false);
   const [langOpen, setLangOpen] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const langRef = useRef(null);
   const location = useLocation();
+
   const transparentHeaderPage = ![
     "/villamor-prime",
     "/alter-do-chao",
@@ -119,14 +125,18 @@ export default function App() {
     "/carnaval-2027",
     "/cap-dagde-2027",
   ].includes(location.pathname);
+
   const [prevPath, setPrevPath] = useState(location.pathname);
   if (prevPath !== location.pathname) {
     setPrevPath(location.pathname);
     setLangOpen(false);
+    setMobileMenuOpen(false);
   }
+
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [location.pathname]);
+
   useEffect(() => {
     const meta = seo[locale] || seo.fr;
     document.title = meta.title;
@@ -134,14 +144,19 @@ export default function App() {
     const descriptionTag = document.querySelector('meta[name="description"]');
     descriptionTag && descriptionTag.setAttribute("content", meta.description);
   }, [locale]);
+
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 60);
+    const onScroll = () => {
+      setScrolled(window.scrollY > 60);
+      setShowScrollTop(window.scrollY > 300);
+    };
     onScroll();
     window.addEventListener("scroll", onScroll, {
       passive: true,
     });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
+
   useEffect(() => {
     if (!langOpen) return;
     const onClickOutside = (event) => {
@@ -150,6 +165,16 @@ export default function App() {
     document.addEventListener("click", onClickOutside);
     return () => document.removeEventListener("click", onClickOutside);
   }, [langOpen]);
+
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [mobileMenuOpen]);
+
   const labels = nav[locale];
   const destinations = [
     {
@@ -170,18 +195,26 @@ export default function App() {
     },
   ];
 
+  const scrollToTop = () => {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
   const transparent = transparentHeaderPage && !scrolled;
   const textColor = "text-white";
+
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen relative">
       <header
-        className={`fixed inset-x-0 top-0 z-50 transition-all duration-500 ${
+        className={`absolute inset-x-0 top-0 z-50 transition-all duration-500 ${
           transparent
             ? "bg-gradient-to-b from-black/70 via-black/30 to-transparent"
             : "bg-gradient-to-b from-[#0c1f1e]/85 via-[#0c1f1e]/50 to-transparent backdrop-blur-md"
         }`}
       >
-        <div className="mx-auto flex h-[72px] max-w-[1600px] items-center justify-between px-4 sm:h-[84px] sm:px-8">
+        <div
+          className="mx-auto flex max-w-[1600px] items-center justify-between px-6 sm:px-12 lg:px-20 xl:px-24"
+          style={{ height: "90px", paddingTop: "6px" }}
+        >
           {/* Left: Brand Monogram + Title */}
           <Link to="/" className={`flex items-center gap-3 ${textColor} group`}>
             <span className="flex h-9 w-9 items-center justify-center rounded-full border border-current/30 font-display text-[11px] font-semibold tracking-widest text-[#c5a059] group-hover:scale-105 group-hover:border-[#c5a059] transition-all">
@@ -197,8 +230,8 @@ export default function App() {
             </div>
           </Link>
 
-          {/* Center: Dropdown Navbar (Accueil, Destinations, Prochains Voyages) */}
-          <nav className="flex items-center gap-5 sm:gap-8 text-[11px] font-medium tracking-[0.2em] uppercase">
+          {/* Center: Desktop-only Dropdown Navbar (Hidden on tablet & mobile < lg) */}
+          <nav className="hidden lg:flex items-center gap-6 xl:gap-8 text-[11px] font-medium tracking-[0.2em] uppercase">
             {/* Accueil */}
             <Link
               to="/"
@@ -290,22 +323,22 @@ export default function App() {
             </div>
           </nav>
 
-          {/* Right: Language Selector + Enhanced Contact & Reserve Buttons */}
+          {/* Right: Language Selector + Action Buttons (Desktop) & Hamburger Icon Bar (Mobile/Tablet) */}
           <div className="flex items-center gap-3 sm:gap-4">
-            {/* Language Selector */}
+            {/* Language Selector (Always visible) */}
             <div className="relative" ref={langRef}>
               <button
                 type="button"
                 aria-haspopup="true"
                 aria-expanded={langOpen}
                 onClick={() => setLangOpen((open) => !open)}
-                className={`label-caps flex items-center gap-2 ${textColor} hover:text-[#c5a059] transition`}
+                className={`label-caps flex items-center gap-1.5 ${textColor} hover:text-[#c5a059] transition text-xs`}
               >
                 <Flag code={locale} className="h-[12px] w-[18px] sm:h-[13px] sm:w-5" />
-                <span className="hidden sm:inline">{locale}</span>
+                <span className="uppercase text-[11px] tracking-widest">{locale}</span>
                 <svg
-                  width="9"
-                  height="6"
+                  width="8"
+                  height="5"
                   viewBox="0 0 10 6"
                   fill="none"
                   className={`transition-transform duration-300 ${langOpen ? "rotate-180" : ""}`}
@@ -313,8 +346,9 @@ export default function App() {
                   <path d="M1 1l4 4 4-4" stroke="currentColor" strokeWidth="1" />
                 </svg>
               </button>
+
               <div
-                className={`absolute right-0 top-full mt-4 w-44 border hairline bg-white py-2 shadow-[0_20px_50px_-20px_rgba(0,0,0,0.25)] transition-all duration-300 z-50 ${
+                className={`absolute right-0 top-full mt-4 w-40 border hairline bg-white py-2 shadow-[0_20px_50px_-20px_rgba(0,0,0,0.25)] transition-all duration-300 z-50 rounded-xl ${
                   langOpen ? "visible translate-y-0 opacity-100" : "invisible -translate-y-2 opacity-0"
                 }`}
               >
@@ -326,38 +360,183 @@ export default function App() {
                       setLocale(lang.code);
                       setLangOpen(false);
                     }}
-                    className={`flex w-full items-center gap-3 px-5 py-2.5 text-left text-sm font-light text-[#3c3c3c] transition hover:bg-[#f7f5f0] ${
+                    className={`flex w-full items-center gap-3 px-4 py-2 text-left text-xs font-light text-[#3c3c3c] transition hover:bg-[#f7f5f0] ${
                       locale === lang.code ? "underline underline-offset-4 font-medium text-[#c5a059]" : ""
                     }`}
                   >
-                    <Flag code={lang.code} className="h-[13px] w-5" />
+                    <Flag code={lang.code} className="h-[12px] w-[18px]" />
                     {lang.name}
                   </button>
                 ))}
               </div>
             </div>
 
-            {/* Contact Button (Matching Magazine Rectangular Style) */}
-            <button
-              type="button"
-              onClick={openContact}
-              className="btn-outline-light h-9 px-4 text-[10px] sm:text-[11px] tracking-[0.18em] font-medium uppercase inline-flex items-center justify-center transition-all duration-300 !py-0"
-            >
-              {labels.contact}
-            </button>
+            {/* Desktop-only Contact & Reserve Buttons */}
+            <div className="hidden lg:flex items-center gap-3">
+              {/* Contact Button */}
+              <button
+                type="button"
+                onClick={openContact}
+                className="btn-outline-light rounded-lg h-9 px-4 text-[11px] font-medium tracking-[0.18em] uppercase inline-flex items-center justify-center transition-all duration-300 !py-0"
+                style={{ fontSize: "12px", fontWeight: "400" }}
+              >
+                {labels.contact}
+              </button>
 
-            {/* Réserver CTA Button (Matching Magazine Gold Style) */}
+              {/* Réserver CTA Button */}
+              <button
+                type="button"
+                onClick={openContact}
+                className="btn-gold rounded-lg h-9 px-4 text-[12.5px] font-medium tracking-[0.18em] uppercase inline-flex items-center justify-center gap-1.5 shadow-[0_4px_15px_rgba(197,160,89,0.3)] transition-all duration-300"
+                style={{ fontSize: "12px", fontWeight: "400" }}
+              >
+                <span>{labels.book}</span>
+                <span className="text-[9px]">✦</span>
+              </button>
+            </div>
+
+            {/* Hamburger Icon Bar Button (Tablet & Mobile < lg) */}
             <button
               type="button"
-              onClick={openContact}
-              className="btn-gold h-9 px-4 text-[10px] sm:text-[11px] tracking-[0.18em] font-semibold uppercase inline-flex items-center justify-center gap-1.5 shadow-[0_4px_15px_rgba(197,160,89,0.3)] transition-all duration-300"
+              onClick={() => setMobileMenuOpen(true)}
+              aria-label="Ouvrir le menu de navigation"
+              className="lg:hidden flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white backdrop-blur-md transition-all hover:bg-white/20 hover:text-[#c5a059] border border-white/15 shadow-sm active:scale-95"
             >
-              <span>{labels.book}</span>
-              <span className="text-[9px]">✦</span>
+              <svg
+                width="20"
+                height="14"
+                viewBox="0 0 20 14"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+              >
+                <line x1="0" y1="2" x2="20" y2="2" />
+                <line x1="0" y1="7" x2="20" y2="7" />
+                <line x1="0" y1="12" x2="20" y2="12" />
+              </svg>
             </button>
           </div>
         </div>
       </header>
+
+      {/* Mobile & Tablet Full-screen Luxury Navigation Drawer */}
+      <div
+        className={`fixed inset-0 z-[90] bg-[#0c1f1e]/98 backdrop-blur-2xl transition-all duration-500 lg:hidden flex flex-col ${
+          mobileMenuOpen ? "opacity-100 visible pointer-events-auto" : "opacity-0 invisible pointer-events-none"
+        }`}
+      >
+        {/* Drawer Top Header Bar */}
+        <div className="flex items-center justify-between px-6 py-6 border-b border-white/10">
+          <Link
+            to="/"
+            onClick={() => setMobileMenuOpen(false)}
+            className="flex items-center gap-3 text-white"
+          >
+            <span className="flex h-9 w-9 items-center justify-center rounded-full border border-white/30 font-display text-[11px] font-semibold text-[#c5a059]">
+              VE
+            </span>
+            <div>
+              <span className="font-display block text-[18px] uppercase tracking-[0.38em]">Velvet</span>
+              <span className="eyebrow block text-[7.5px] opacity-85 tracking-[0.28em]">Escapes</span>
+            </div>
+          </Link>
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen(false)}
+            aria-label={labels.close}
+            className="flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-xl text-white transition hover:bg-white/20 border border-white/10"
+          >
+            ✕
+          </button>
+        </div>
+
+        {/* Drawer Body Menu Links */}
+        <div className="flex-1 overflow-y-auto px-6 py-8 flex flex-col gap-6">
+          {/* Accueil Link */}
+          <Link
+            to="/"
+            onClick={() => setMobileMenuOpen(false)}
+            className={`font-display text-2xl tracking-wider uppercase transition ${
+              location.pathname === "/" ? "text-[#c5a059]" : "text-white/90 hover:text-[#c5a059]"
+            }`}
+          >
+            {labels.home}
+          </Link>
+
+          {/* Destinations Group */}
+          <div className="flex flex-col gap-2.5 mt-2">
+            <span className="text-[10px] uppercase tracking-[0.25em] text-[#c5a059] font-semibold">
+              {labels.menu}
+            </span>
+            <div className="flex flex-col gap-3 pl-3 border-l border-[#c5a059]/30">
+              {destinations.map((dest) => (
+                <Link
+                  key={dest.to}
+                  to={dest.to}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className={`text-base font-light tracking-wide transition flex items-center justify-between ${
+                    location.pathname === dest.to
+                      ? "text-[#c5a059] font-medium"
+                      : "text-white/80 hover:text-[#c5a059]"
+                  }`}
+                >
+                  <span>{dest.label}</span>
+                  <span className="text-xs text-[#c5a059]">→</span>
+                </Link>
+              ))}
+            </div>
+          </div>
+
+          {/* Next Trips Group */}
+          <div className="flex flex-col gap-2.5 mt-2">
+            <span className="text-[10px] uppercase tracking-[0.25em] text-[#c5a059] font-semibold">
+              {labels.nextTrip}
+            </span>
+            <div className="flex flex-col gap-3 pl-3 border-l border-[#c5a059]/30">
+              {labels.trips.map((trip) => (
+                <Link
+                  key={trip.to}
+                  to={trip.to}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="flex items-center justify-between text-base font-light text-white/80 hover:text-[#c5a059] transition"
+                >
+                  <span>{trip.label}</span>
+                  <span className="rounded-full bg-[#c5a059]/20 px-2.5 py-0.5 text-[10px] text-[#c5a059] border border-[#c5a059]/30 font-medium">
+                    {trip.badge}
+                  </span>
+                </Link>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* Drawer Bottom Action Buttons */}
+        <div className="p-6 border-t border-white/10 flex flex-col gap-3 bg-[#081514]">
+          <button
+            type="button"
+            onClick={() => {
+              setMobileMenuOpen(false);
+              openContact();
+            }}
+            className="btn-gold w-full py-3.5 rounded-xl text-xs font-semibold uppercase tracking-widest flex items-center justify-center gap-2 shadow-lg"
+          >
+            <span>{labels.book}</span>
+            <span className="text-xs">✦</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setMobileMenuOpen(false);
+              openContact();
+            }}
+            className="btn-outline-light w-full py-3.5 rounded-xl text-xs font-medium uppercase tracking-widest flex items-center justify-center"
+          >
+            {labels.contact}
+          </button>
+        </div>
+      </div>
+
       <Routes>
         <Route path="/" element={<Home locale={locale} />} />
         <Route path="/villamor-prime" element={<VillamorPrime locale={locale} />} />
@@ -370,6 +549,29 @@ export default function App() {
       </Routes>
       <Footer locale={locale} destinations={destinations} />
       <ContactModal locale={locale} />
+
+      {/* Floating Back-to-Top Button */}
+      <button
+        type="button"
+        onClick={scrollToTop}
+        aria-label="Retour en haut de page"
+        className={`fixed bottom-8 right-8 z-50 flex h-12 w-12 items-center justify-center rounded-full bg-[#0c1f1e] text-[#c5a059] shadow-2xl border border-[#c5a059]/40 backdrop-blur-md transition-all duration-500 hover:bg-[#c5a059] hover:text-[#0c1f1e] hover:scale-110 ${
+          showScrollTop ? "visible translate-y-0 opacity-100" : "invisible translate-y-6 opacity-0"
+        }`}
+      >
+        <svg
+          width="20"
+          height="20"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <path d="M18 15l-6-6-6 6" />
+        </svg>
+      </button>
     </div>
   );
 }

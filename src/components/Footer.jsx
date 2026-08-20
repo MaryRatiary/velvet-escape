@@ -68,7 +68,7 @@ export default function Footer({ locale, destinations = [] }) {
   const text = copy[locale] || copy.fr;
   return (
     <footer className="bg-[#0c1f1e] text-white border-t border-[#c5a059]/20">
-      <div className="mx-auto max-w-[1600px] px-6 py-16 sm:px-10 sm:py-24">
+      <div className="mx-auto max-w-[1600px] px-8 py-16 sm:px-14 sm:py-24 lg:px-20 xl:px-24">
         {/* Partner Logos Strip */}
         <div className="mb-16 flex flex-col items-center gap-8 border-b border-white/10 pb-12">
           <p className="eyebrow text-[10px] text-[#c5a059] tracking-[0.3em]">

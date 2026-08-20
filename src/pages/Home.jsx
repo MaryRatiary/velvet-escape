@@ -192,17 +192,21 @@ const copy = {
 };
 
 const heroSlides = [
-  // {
-  //   src: "/public_html/ft2.jpg",
-  //   alt: "Plage & Évasion Velvet Escapes",
-  // },
-  // {
-  //   src: "/public_html/villamor-piscines.jpg",
-  //   alt: "Piscines & Resort Villamor Prime",
-  // },
   {
-    src: "/public_html/alter-sunset.jpg",
+    src: "/public_html/balneario-skyline.jpg",
+    alt: "Plage & Évasion Velvet Escapes",
+  },
+  {
+    src: "/public_html/Spiaggia-Nudista.jpg",
+    alt: "Piscines & Resort Villamor Prime",
+  },
+  {
+    src: "/public_html/hero.jpeg",
     alt: "Coucher de Soleil Alter do Chão",
+  },
+  {
+    src: "/public_html/WhatsApp Image 2026-08-18 at 19.49.17.jpeg",
+    alt: "Piscines & Resort Villamor Prime",
   },
   {
     src: "/public_html/ft1.jpg",
@@ -212,6 +216,28 @@ const heroSlides = [
     src: "/public_html/balneario-hero.jpg",
     alt: "Panorama Balneário Camboriú",
   },
+  //azerty
+  {
+    src: "/public_html/image_hero.jpeg",
+    alt: "Panorama Balneário Camboriú",
+  },
+  {
+    src: "/public_html/WhatsApp Image 2026-08-18 at 19.49.19.jpeg",
+    alt: "Panorama Balneário Camboriú",
+  },
+  {
+    src: "/public_html/WhatsApp Image 2026-07-01 at 00.48.33.jpeg",
+    alt: "Panorama Balneário Camboriú",
+  },
+  {
+    src: "/public_html/WhatsApp Image 2026-08-18 at 19.43.13.jpeg",
+    alt: "Panorama Balneário Camboriú",
+  },
+  {
+    src: "/public_html/villamore3.jpg",
+    alt: "Panorama Balneário Camboriú",
+  },
+
 ];
 
 const destinations = [
@@ -261,6 +287,8 @@ export default function Home({ locale }) {
   const text = copy[locale] || copy.fr;
   const [activeFilter, setActiveFilter] = useState("all");
   const [currentSlide, setCurrentSlide] = useState(0);
+  const [destIndex, setDestIndex] = useState(0);
+  const [isDestAutoPlaying, setIsDestAutoPlaying] = useState(true);
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -277,6 +305,14 @@ export default function Home({ locale }) {
     if (activeFilter === "france") return dest.region === "france";
     return true;
   });
+
+  useEffect(() => {
+    if (!isDestAutoPlaying || filteredDestinations.length <= 1) return;
+    const timer = setInterval(() => {
+      setDestIndex((prev) => (prev + 1) % filteredDestinations.length);
+    }, 4000);
+    return () => clearInterval(timer);
+  }, [isDestAutoPlaying, filteredDestinations.length]);
 
   return (
     <main ref={useReveal()} className="text-[#141414] bg-white overflow-hidden">
@@ -306,42 +342,24 @@ export default function Home({ locale }) {
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/65 via-black/35 to-[#0c1f1e] z-10" />
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_0%,rgba(12,31,30,0.5)_100%)] z-10" />
 
-        {/* Desktop Prev / Next Slide Controls */}
-        <button
-          type="button"
-          onClick={prevSlide}
-          aria-label="Previous slide"
-          className="absolute left-6 top-1/2 -translate-y-1/2 z-30 hidden lg:flex h-12 w-12 items-center justify-center rounded-full border border-white/20 bg-black/30 text-white/80 backdrop-blur-md transition hover:bg-black/60 hover:text-white hover:border-[#c5a059]"
-        >
-          ←
-        </button>
-        <button
-          type="button"
-          onClick={nextSlide}
-          aria-label="Next slide"
-          className="absolute right-6 top-1/2 -translate-y-1/2 z-30 hidden lg:flex h-12 w-12 items-center justify-center rounded-full border border-white/20 bg-black/30 text-white/80 backdrop-blur-md transition hover:bg-black/60 hover:text-white hover:border-[#c5a059]"
-        >
-          →
-        </button>
-
         {/* Hero Central Content */}
-        <div className="relative z-20 flex h-full flex-col items-center justify-center px-6 text-center max-w-5xl mx-auto pt-10 pb-28 md:pb-32">
+        <div className="relative z-20 flex h-full flex-col items-start justify-center px-8 sm:px-14 lg:px-20 xl:px-24 text-left max-w-[1600px] mx-auto w-full pt-30 pb-20">
           {/* Pure, clean eyebrow text without images, border, or background color */}
           <p className="animate-appeared eyebrow text-[10px] sm:text-[11px] tracking-[0.32em] text-[#c5a059] uppercase font-medium">
             {text.socialProof}
           </p>
 
-          <h1 className="animate-appeared a-delay-1 mt-6 font-display text-4xl leading-[1.1] text-white sm:text-6xl lg:text-7xl tracking-tight text-balance">
+          <h1 className="animate-appeared a-delay-1 mt-6 max-w-4xl font-display text-3xl sm:text-5xl lg:text-6xl leading-[1.15] text-white tracking-tight text-balance">
             {text.title}
           </h1>
 
-          <div className="animate-appeared a-delay-2 my-5 rule-bronze w-24" />
+          <div className="animate-appeared a-delay-2 my-5 h-[1px] w-24 bg-gradient-to-r from-[#c5a059] via-[#a58a52] to-transparent" />
 
           {/* Action CTAs */}
-          <div className="animate-appeared a-delay-3 flex flex-wrap items-center justify-center gap-4 mt-2">
+          <div className="animate-appeared a-delay-3 flex flex-wrap items-center justify-start gap-4 mt-2">
             <a
               href="#destinations"
-              className="btn-gold h-12 px-7 text-[11px] font-medium tracking-[0.2em] uppercase inline-flex items-center justify-center gap-2 shadow-[0_10px_30px_-5px_rgba(197,160,89,0.35)]"
+              className="btn-gold rounded-lg h-12 px-7 text-[11px] font-medium tracking-[0.2em] uppercase inline-flex items-center justify-center gap-2 shadow-[0_10px_30px_-5px_rgba(197,160,89,0.35)]"
             >
               <span>{text.exploreBtn}</span>
               <span className="text-xs">✦</span>
@@ -349,39 +367,15 @@ export default function Home({ locale }) {
             <button
               type="button"
               onClick={openContact}
-              className="btn-outline-light h-12 px-7 text-[11px] font-medium tracking-[0.2em] uppercase inline-flex items-center justify-center"
+              className="btn-outline-light rounded-lg h-12 px-7 text-[10px] font-medium tracking-[0.2em] uppercase inline-flex items-center justify-center"
             >
               {text.contact}
             </button>
           </div>
         </div>
 
-        {/* Bottom Translucent 4-Step Glass Cards Bar (Nestive Mockup Style) */}
-        <div className="animate-appeared a-delay-4 absolute bottom-8 inset-x-6 z-20 hidden md:block">
-          <div className="mx-auto max-w-6xl grid grid-cols-4 gap-3.5">
-            {text.heroSteps.map((step) => (
-              <div
-                key={step.num}
-                className="flex items-center gap-3.5 rounded-2xl border border-white/20 bg-black/40 p-3.5 backdrop-blur-xl transition-all duration-300 hover:border-[#c5a059]/60 hover:bg-black/60 shadow-2xl group"
-              >
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/10 font-display text-xs text-[#c5a059] border border-white/20 group-hover:bg-[#c5a059] group-hover:text-[#0c1f1e] transition-all">
-                  {step.num}
-                </span>
-                <div className="min-w-0 text-left">
-                  <p className="eyebrow text-[9px] text-white/95 truncate tracking-wider">
-                    {step.title}
-                  </p>
-                  <p className="text-[10px] text-white/60 font-light truncate mt-0.5">
-                    {step.subtitle}
-                  </p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-
         {/* Slide Navigation Dots (Mobile / Desktop Bottom Indicator) */}
-        <div className="animate-appeared a-delay-4 absolute bottom-2 left-1/2 -translate-x-1/2 flex items-center gap-2 z-20">
+        <div className="animate-appeared a-delay-4 absolute bottom-6 left-1/2 -translate-x-1/2 flex items-center gap-2 z-20">
           {heroSlides.map((_, i) => (
             <button
               key={i}
@@ -416,8 +410,8 @@ export default function Home({ locale }) {
       {/* =========================================================================
           EDITORIAL INTRO SECTION (Inspired by Business/Real Estate Reference 3)
          ========================================================================= */}
-      <section id="presentation" className="relative bg-white px-6 py-28 sm:py-36 scroll-mt-20">
-        <div className="mx-auto max-w-7xl">
+      <section id="presentation" className="relative bg-white px-8 sm:px-14 lg:px-20 xl:px-24 py-28 sm:py-36 scroll-mt-20">
+        <div className="mx-auto max-w-[1600px]">
           <div className="grid items-center gap-16 lg:grid-cols-12">
             {/* Left Content Showcase */}
             <div className="lg:col-span-7 flex flex-col items-start" data-reveal>
@@ -494,57 +488,133 @@ export default function Home({ locale }) {
       {/* =========================================================================
           FEATURED CONTENT / PROCHAINS VOYAGES (Inspired by Classified Ads Reference 1)
          ========================================================================= */}
-      <section className="relative bg-[#0c1f1e] px-6 py-28 text-white sm:py-36 overflow-hidden">
-        {/* Background Subtle Luxury Patterns */}
-        <div className="pointer-events-none absolute -right-24 -top-24 h-96 w-96 rounded-full bg-[#c5a059]/10 blur-3xl" />
-        <div className="pointer-events-none absolute -left-24 -bottom-24 h-96 w-96 rounded-full bg-[#0c1f1e]/80 blur-3xl" />
+      <section className="relative bg-white px-8 sm:px-14 lg:px-20 xl:px-24 py-24 sm:py-32 overflow-hidden">
+        <div className="relative mx-auto max-w-[1600px]">
+          {/* Section Header Container with Dedicated Luxury Background */}
+          <div
+            className="relative overflow-hidden rounded-3xl bg-[#0c1f1e] px-8 py-12 sm:py-16 text-center border border-[#c5a059]/30 shadow-2xl"
+            data-reveal
+          >
+            {/* Background Subtle Luxury Glows */}
+            <div className="pointer-events-none absolute -right-20 -top-20 h-72 w-72 rounded-full bg-[#c5a059]/15 blur-3xl" />
+            <div className="pointer-events-none absolute -left-20 -bottom-20 h-72 w-72 rounded-full bg-[#c5a059]/10 blur-3xl" />
 
-        <div className="relative mx-auto max-w-7xl">
-          {/* Section Header */}
-          <div className="flex flex-col items-center text-center" data-reveal>
-            <span className="eyebrow text-[10px] text-[#c5a059]">
-              Événements de Prestige
-            </span>
-            <h2 className="mt-4 font-display text-3xl leading-[1.15] text-white sm:text-5xl text-balance">
-              Prochains Voyages Exclusifs
-            </h2>
-            <div className="mt-6 rule-bronze w-20" />
+            <div className="relative z-10 flex flex-col items-center">
+              <span className="eyebrow text-[10px] text-[#c5a059]">
+                Événements de Prestige
+              </span>
+              <h2 className="mt-4 font-display text-3xl leading-[1.15] text-white sm:text-5xl text-balance">
+                Prochains Voyages Exclusifs
+              </h2>
+              <div className="mt-6 rule-bronze w-20" />
+            </div>
           </div>
 
-          {/* Dual Side-by-Side Featured Cards */}
-          <div className="mt-16 grid gap-10 lg:grid-cols-2 lg:gap-12">
+          {/* Featured Cards Stacked in Column Layout (Matching Reference Design) */}
+          <div className="mt-14 flex flex-col gap-12 sm:gap-16">
             {/* FEATURED CARD 1: Carnaval Brésil 2027 */}
             <article
               data-reveal
-              className="group relative flex flex-col overflow-hidden rounded-2xl border border-white/15 bg-white/5 backdrop-blur-md transition-all duration-500 hover:border-[#c5a059]/50 hover:bg-white/[0.08] hover:shadow-[0_20px_50px_rgba(0,0,0,0.5)]"
+              className="group relative flex flex-col lg:flex-row items-center gap-10 lg:gap-14 rounded-3xl border border-[#e8e5de] bg-white p-6 sm:p-10 lg:p-12 shadow-xl transition-all duration-500 hover:border-[#c5a059]/60 hover:shadow-2xl"
             >
-              <div className="relative aspect-[16/10] overflow-hidden bg-black/30">
-                <img
-                  src="/public_html/WhatsApp%20Image%202026-07-02%20at%2014.57.52.jpeg"
-                  alt={text.featuredTitle}
-                  className="img-zoom h-full w-full object-cover"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#0c1f1e] via-black/20 to-transparent" />
-                <span className="absolute top-4 left-4 rounded-full bg-black/60 px-3.5 py-1.5 text-[9px] font-medium tracking-widest text-[#c5a059] backdrop-blur-md border border-[#c5a059]/30 uppercase">
-                  {text.featuredTag}
-                </span>
-              </div>
-
-              <div className="flex flex-1 flex-col justify-between p-8 sm:p-10">
-                <div>
-                  <h3 className="font-display text-2xl text-white sm:text-3xl">
-                    {text.featuredTitle}
-                  </h3>
-                  <p className="mt-4 text-sm font-light leading-7 text-white/70">
-                    {text.featuredText}
-                  </p>
+              {/* Left Side: Overlapping Multi-Photo Composition */}
+              <div className="relative w-full lg:w-1/2 flex items-center justify-center min-h-[380px] sm:min-h-[440px] py-4">
+                {/* Main Central Image */}
+                <div className="relative z-10 w-[230px] sm:w-[280px] h-[320px] sm:h-[380px] overflow-hidden rounded-3xl shadow-2xl border-4 border-white">
+                  <img
+                    src="/public_html/WhatsApp%20Image%202026-07-02%20at%2014.57.52.jpeg"
+                    alt={text.featuredTitle}
+                    className="img-zoom h-full w-full object-cover"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent" />
                 </div>
 
-                <div className="mt-8 border-t border-white/10 pt-6 flex flex-wrap items-center justify-between gap-4">
-                  <SponsorBadge className="!items-start" />
+                {/* Overlapping Top-Left Small Photo */}
+                <div className="absolute top-0 left-2 sm:left-6 z-20 w-28 h-28 sm:w-36 sm:h-36 overflow-hidden rounded-2xl shadow-xl border-4 border-white group-hover:scale-105 transition-transform duration-500">
+                  <img
+                    src="/public_html/image_hero.jpeg"
+                    alt="Resort Villamor Prime"
+                    className="h-full w-full object-cover"
+                  />
+                </div>
+
+                {/* Overlapping Bottom-Right Small Photo */}
+                <div className="absolute bottom-0 right-2 sm:right-6 z-20 w-32 h-32 sm:w-40 sm:h-40 overflow-hidden rounded-2xl shadow-xl border-4 border-white group-hover:scale-105 transition-transform duration-500">
+                  <img
+                    src="/public_html/villamore2.JPG"
+                    alt="Piscines & Ambiance"
+                    className="h-full w-full object-cover"
+                  />
+                </div>
+
+                {/* Floating Badge Bottom-Left */}
+                <div className="absolute -bottom-2 left-4 sm:left-8 z-30 flex items-center gap-3.5 rounded-2xl bg-[#0c1f1e] text-white px-5 py-3.5 shadow-2xl border border-[#c5a059]/40">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#c5a059] text-[#0c1f1e] font-display text-lg font-bold">
+                    90+
+                  </div>
+                  <div>
+                    <p className="font-display text-sm font-semibold text-white leading-tight">Couples VIP</p>
+                    <p className="text-[10px] text-[#c5a059] uppercase tracking-wider font-medium">Carnaval 2027</p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Right Side: Editorial Text & Feature Highlight Cards */}
+              <div className="w-full lg:w-1/2 flex flex-col justify-between">
+                <div>
+                  <span className="eyebrow text-[10px] tracking-[0.25em] text-[#a58a52] uppercase font-medium">
+                    {text.featuredTag}
+                  </span>
+
+                  <h3 className="mt-3 font-display text-3xl sm:text-4xl text-[#0c1f1e] leading-[1.18]">
+                    {text.featuredTitle}
+                  </h3>
+
+                  <p className="mt-4 text-sm sm:text-base font-light leading-7 text-[#4a4a4a]">
+                    {text.featuredText}
+                  </p>
+
+                  {/* Feature Highlight Card 1 */}
+                  <div className="mt-6 flex items-start gap-4 rounded-2xl bg-[#f7f5f0] p-4.5 sm:p-5 border border-[#e8e5de]">
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#0c1f1e] text-[#c5a059] shadow-sm">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                      </svg>
+                    </div>
+                    <div>
+                      <h4 className="font-display text-base font-medium text-[#0c1f1e]">
+                        Resort Villamor Prime & Plage de Tambaba
+                      </h4>
+                      <p className="mt-1 text-xs font-light leading-5 text-[#666666]">
+                        7 nuits en hébergement premium avec demi-pension, piscine privative et accès quotidien à la plage naturiste.
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Feature Highlight Card 2 */}
+                  <div className="mt-3.5 flex items-start gap-4 rounded-2xl bg-[#f7f5f0] p-4.5 sm:p-5 border border-[#e8e5de]">
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#c5a059] text-[#0c1f1e] shadow-sm">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+                        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+                      </svg>
+                    </div>
+                    <div>
+                      <h4 className="font-display text-base font-medium text-[#0c1f1e]">
+                        Catamaran Privatisé & Ambiance DJ D.Ross
+                      </h4>
+                      <p className="mt-1 text-xs font-light leading-5 text-[#666666]">
+                        Après-midi exclusif en mer avec musique, cocktails raffinés et rencontres internationales dans un cadre glamour.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Bottom Row: Sponsor Badge & CTA */}
+                <div className="mt-8 border-t border-[#e8e5de] pt-6 flex flex-wrap items-center justify-between gap-4">
+                  <SponsorBadge light={false} className="!items-start" />
                   <Link
                     to="/carnaval-2027"
-                    className="btn-gold !py-3 !px-6 text-[10px]"
+                    className="btn-gold rounded-full !py-3.5 !px-7 text-[11px] font-medium uppercase shadow-md hover:shadow-xl transition-all"
                   >
                     {text.featuredCta} →
                   </Link>
@@ -552,44 +622,105 @@ export default function Home({ locale }) {
               </div>
             </article>
 
-            {/* FEATURED CARD 2: Cap d'Agde 2027 */}
+            {/* FEATURED CARD 2: Cap d'Agde 2027 (Matching Reference Image 2 Design) */}
             <article
               data-reveal
-              className="group relative flex flex-col overflow-hidden rounded-2xl border border-white/15 bg-white/5 backdrop-blur-md transition-all duration-500 hover:border-[#c5a059]/50 hover:bg-white/[0.08] hover:shadow-[0_20px_50px_rgba(0,0,0,0.5)]"
+              className="group relative flex flex-col lg:flex-row items-center gap-10 lg:gap-14 rounded-3xl border border-[#e8e5de] bg-white p-6 sm:p-10 lg:p-12 shadow-xl transition-all duration-500 hover:border-[#c5a059]/60 hover:shadow-2xl"
             >
-              <div className="relative aspect-[16/10] overflow-hidden bg-black/30">
-                <img
-                  src={text.featured2Flyer}
-                  alt={text.featured2Title}
-                  className="img-zoom h-full w-full object-cover object-top"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#0c1f1e] via-black/20 to-transparent" />
-                <span className="absolute top-4 left-4 rounded-full bg-[#c5a059] px-3.5 py-1.5 text-[9px] font-medium tracking-widest text-[#0c1f1e] backdrop-blur-md uppercase">
-                  {text.featured2Tag}
-                </span>
-              </div>
-
-              <div className="flex flex-1 flex-col justify-between p-8 sm:p-10">
+              {/* Left Side: Clean Editorial Text, Eyebrow & Gold CTA */}
+              <div className="w-full lg:w-5/12 flex flex-col justify-between">
                 <div>
-                  <h3 className="font-display text-2xl text-white sm:text-3xl">
+                  <span className="eyebrow text-[10px] tracking-[0.25em] text-[#a58a52] uppercase font-medium">
+                    {text.featured2Tag}
+                  </span>
+
+                  <h3 className="mt-3 font-display text-3xl sm:text-4xl lg:text-5xl text-[#0c1f1e] leading-[1.15]">
                     {text.featured2Title}
                   </h3>
-                  <p className="mt-4 text-sm font-light leading-7 text-white/70">
+
+                  <p className="mt-5 text-sm sm:text-base font-light leading-8 text-[#4a4a4a]">
                     {text.featured2Text}
                   </p>
+
+                  {/* Feature Bullet Badges */}
+                  <div className="mt-6 flex flex-col gap-3">
+                    <div className="flex items-center gap-3 text-xs text-[#3c3c3c]">
+                      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#0c1f1e] text-[#c5a059] text-[10px]">✦</span>
+                      <span>Le plus grand village naturiste du monde sur la Méditerranée</span>
+                    </div>
+                    <div className="flex items-center gap-3 text-xs text-[#3c3c3c]">
+                      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#c5a059] text-[#0c1f1e] text-[10px]">✦</span>
+                      <span>Partenariat exclusif Velvet Escapes × Villamor Prime</span>
+                    </div>
+                  </div>
                 </div>
 
-                <div className="mt-8 border-t border-white/10 pt-6 flex flex-wrap items-center justify-between gap-4">
-                  <div className="flex items-center gap-2">
-                    <span className="eyebrow text-[9px] text-white/60">Partenariat</span>
-                    <span className="font-display text-xs text-[#c5a059]">Velvet × Villamor</span>
-                  </div>
+                {/* CTA Button Row */}
+                <div className="mt-8 pt-4">
                   <Link
                     to="/cap-dagde-2027"
-                    className="btn-outline-light !py-3 !px-6 text-[10px]"
+                    className="btn-gold inline-flex items-center gap-2 rounded-xl !py-3.5 !px-7 text-[11px] font-medium uppercase shadow-md hover:shadow-xl transition-all"
                   >
-                    {text.featured2Cta} →
+                    <span>{text.featured2Cta}</span>
+                    <span>→</span>
                   </Link>
+                </div>
+              </div>
+
+              {/* Right Side: 3-Column Multi-Photo Collage with Floating Pill Badges (Exact Reference 2 Layout) */}
+              <div className="w-full lg:w-7/12 grid grid-cols-12 gap-3 sm:gap-4 items-center relative py-4">
+                {/* Column 1: Main Tall Card (5 cols) */}
+                <div className="col-span-5 relative group/card">
+                  {/* Floating Pill Badge Top-Left */}
+                  <div className="absolute -top-3 -left-2 z-30 flex items-center gap-1.5 rounded-xl bg-[#0c1f1e] text-[#c5a059] px-3.5 py-1.5 text-[9px] font-medium tracking-wider uppercase shadow-xl border border-[#c5a059]/40">
+                    <span>✦</span>
+                    <span>Village Naturiste</span>
+                  </div>
+
+                  <div className="relative overflow-hidden rounded-3xl shadow-xl aspect-[3/4.2] w-full border-2 border-white bg-[#0c1f1e]">
+                    <img
+                      src={text.featured2Flyer}
+                      alt={text.featured2Title}
+                      className="img-zoom h-full w-full object-cover object-top"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
+                  </div>
+
+                  {/* Floating Pill Badge Bottom-Left */}
+                  <div className="absolute -bottom-3 -left-2 z-30 flex items-center gap-1.5 rounded-xl bg-[#0c1f1e] text-white px-3.5 py-1.5 text-[9px] font-medium tracking-wider uppercase shadow-xl border border-[#c5a059]/40">
+                    <span className="text-[#c5a059]">✦</span>
+                    <span>Villamor × Velvet</span>
+                  </div>
+                </div>
+
+                {/* Column 2: Secondary Tall Card (4 cols) */}
+                <div className="col-span-4 relative group/card">
+                  <div className="relative overflow-hidden rounded-3xl shadow-xl aspect-[3/4] w-full border-2 border-white bg-[#0c1f1e]">
+                    <img
+                      src="/public_html/cap1.jpg"
+                      alt="Cap d'Agde Resort"
+                      className="img-zoom h-full w-full object-cover"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent" />
+                  </div>
+                </div>
+
+                {/* Column 3: Accent Card (3 cols) + Overlapping Pill Badge */}
+                <div className="col-span-3 relative group/card">
+                  {/* Floating Pill Badge Overlapping Between Col 2 & Col 3 */}
+                  <div className="absolute top-1/2 -left-8 -translate-y-1/2 z-30 flex items-center gap-1.5 rounded-xl bg-[#0c1f1e] text-[#c5a059] px-3.5 py-1.5 text-[9px] font-medium tracking-wider uppercase shadow-2xl border border-[#c5a059]/50 whitespace-nowrap">
+                    <span>✦</span>
+                    <span>Événement VIP</span>
+                  </div>
+
+                  <div className="relative overflow-hidden rounded-3xl shadow-xl aspect-[3/3.8] w-full border-2 border-white bg-[#0c1f1e]">
+                    <img
+                      src="/public_html/ft1.jpg"
+                      alt="Atmosphère"
+                      className="img-zoom h-full w-full object-cover"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent" />
+                  </div>
                 </div>
               </div>
             </article>
@@ -600,8 +731,8 @@ export default function Home({ locale }) {
       {/* =========================================================================
           DESTINATIONS SHOWCASE (Inspired by Travel Agency Reference 2)
          ========================================================================= */}
-      <section id="destinations" className="bg-[#f7f5f0] px-6 py-28 sm:py-36 scroll-mt-24">
-        <div className="mx-auto max-w-7xl">
+      <section id="destinations" className="bg-[#f7f5f0] py-28 sm:py-36 scroll-mt-24 overflow-hidden relative">
+        <div className="mx-auto max-w-[1600px] px-8 sm:px-14 lg:px-20 xl:px-24">
           {/* Header & Filter Controls */}
           <div className="flex flex-col items-center text-center" data-reveal>
             <span className="eyebrow text-[10px] text-[#a58a52]">
@@ -648,60 +779,202 @@ export default function Home({ locale }) {
               </button>
             </div>
           </div>
-
-          {/* Cards Grid */}
-          <div className="mt-16 grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6">
-            {filteredDestinations.map((destination) => (
-              <Link
-                key={destination.to}
-                to={destination.to}
-                data-reveal
-                className="group relative flex flex-col overflow-hidden rounded-2xl bg-white shadow-lg transition-all duration-500 hover:-translate-y-2 hover:shadow-2xl border border-black/5"
-              >
-                {/* Image Container */}
-                <div className="relative aspect-[3/4] w-full overflow-hidden bg-[#0c1f1e]">
-                  <img
-                    src={destination.img}
-                    alt={destination.alt}
-                    className="img-zoom h-full w-full object-cover"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-80 group-hover:opacity-90 transition-opacity" />
-
-                  {/* Region Badge Pill */}
-                  <span className="absolute top-4 left-4 rounded-full bg-black/40 px-3 py-1 text-[9px] font-medium tracking-widest text-white backdrop-blur-md border border-white/20 uppercase">
-                    {destination.badge}
-                  </span>
-                </div>
-
-                {/* Card Content Overlay */}
-                <div className="absolute bottom-0 inset-x-0 p-6 text-white flex flex-col justify-end">
-                  <p className="eyebrow text-[9px] text-[#e5d3ab]">
-                    {text.cardTags?.[destination.tagIndex] || destination.tag}
-                  </p>
-                  <h3 className="mt-1.5 font-display text-2xl text-white">
-                    {destination.title}
-                  </h3>
-
-                  <div className="mt-4 flex items-center justify-between border-t border-white/20 pt-3">
-                    <span className="link-caps text-white text-[10px] flex items-center gap-2">
-                      {text.discover}
-                    </span>
-                    <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white/10 backdrop-blur-md text-white transition-all duration-300 group-hover:bg-[#c5a059] group-hover:text-[#0c1f1e] group-hover:translate-x-1">
-                      →
-                    </span>
-                  </div>
-                </div>
-              </Link>
-            ))}
-          </div>
         </div>
-      </section>
+
+        {/* 3D Glassmorphic Cover Flow Stage (Full-Width Viewport Container) */}
+        <div
+          className="relative mt-10 flex h-[520px] sm:h-[580px] w-full items-center justify-center py-8 [perspective:1400px]"
+          onMouseEnter={() => setIsDestAutoPlaying(false)}
+          onMouseLeave={() => setIsDestAutoPlaying(true)}
+        >
+          <div className="relative z-10 flex h-full w-full items-center justify-center">
+            {filteredDestinations.map((destination, i) => {
+              const total = filteredDestinations.length;
+              const current = destIndex % total;
+              let diff = i - current;
+
+              if (total > 2) {
+                if (diff > total / 2) diff -= total;
+                if (diff < -total / 2) diff += total;
+              }
+
+              const isActive = diff === 0;
+
+              // 3D Transform & Elegant Soft Blur calculations (Non-blurry, perfectly framed)
+              let transformStr = "translateX(0%) scale(1) rotateY(0deg)";
+              let zIndexVal = 30;
+              let opacityVal = 1;
+              let filterVal = "blur(0px) brightness(1)";
+
+              if (diff === 0) {
+                // Active Center Card: 100% Crisp, Clear & Sharp (blur-0)
+                transformStr = "translateX(0%) scale(1.05) rotateY(0deg)";
+                zIndexVal = 30;
+                opacityVal = 1;
+                filterVal = "blur(0px) brightness(1)";
+              } else if (diff === 1) {
+                // Right Side Card: Subtly Softened (2px blur)
+                transformStr = "translateX(52%) scale(0.85) rotateY(-18deg)";
+                zIndexVal = 20;
+                opacityVal = 0.85;
+                filterVal = "blur(2px) brightness(0.92)";
+              } else if (diff === -1) {
+                // Left Side Card: Subtly Softened (2px blur)
+                transformStr = "translateX(-52%) scale(0.85) rotateY(18deg)";
+                zIndexVal = 20;
+                opacityVal = 0.85;
+                filterVal = "blur(2px) brightness(0.92)";
+              } else if (diff >= 2) {
+                // Far Right Card: Soft Depth-of-Field (3.5px blur)
+                transformStr = "translateX(92%) scale(0.72) rotateY(-28deg)";
+                zIndexVal = 10;
+                opacityVal = 0.45;
+                filterVal = "blur(3.5px) brightness(0.8)";
+              } else if (diff <= -2) {
+                // Far Left Card: Soft Depth-of-Field (3.5px blur)
+                transformStr = "translateX(-92%) scale(0.72) rotateY(28deg)";
+                zIndexVal = 10;
+                opacityVal = 0.45;
+                filterVal = "blur(3.5px) brightness(0.8)";
+              }
+
+                return (
+                  <div
+                    key={destination.to}
+                    onClick={() => setDestIndex(i)}
+                    style={{
+                      transform: transformStr,
+                      zIndex: zIndexVal,
+                      opacity: opacityVal,
+                      filter: filterVal,
+                    }}
+                    className="absolute w-[280px] sm:w-[350px] lg:w-[380px] h-[410px] sm:h-[480px] cursor-pointer transition-all duration-700 ease-out"
+                  >
+                    <div className="relative h-full w-full overflow-hidden rounded-[32px] border border-white/30 bg-[#0c1f1e] shadow-[0_25px_60px_rgba(0,0,0,0.45)] group">
+                      {/* Destination Image */}
+                      <img
+                        src={destination.img}
+                        alt={destination.alt}
+                        className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"
+                      />
+
+                      {/* Dark & Glass Overlay Gradient */}
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-black/20" />
+
+                      {/* Top Glass Badge (Matching Reference 1) */}
+                      <div className="absolute top-4 inset-x-4 flex items-center justify-between z-20">
+                        <span className="flex items-center gap-1.5 rounded-full bg-black/40 backdrop-blur-md px-3.5 py-1 text-[9px] font-medium tracking-widest text-[#c5a059] border border-white/20 uppercase">
+                          <span>✦</span>
+                          <span>{destination.badge}</span>
+                        </span>
+
+                        <span className="rounded-full bg-black/40 backdrop-blur-md px-3 py-1 text-[10px] text-white/80 font-mono border border-white/15">
+                          0{i + 1} / 0{total}
+                        </span>
+                      </div>
+
+                      {/* Bottom Content Overlay (Matching Reference 1) */}
+                      <div className="absolute bottom-0 inset-x-0 p-6 sm:p-7 text-white z-20 flex flex-col justify-end">
+                        <p className="eyebrow text-[9px] text-[#c5a059] tracking-widest uppercase">
+                          {text.cardTags?.[destination.tagIndex] || destination.tag}
+                        </p>
+                        <h3 className="mt-1.5 font-display text-2xl sm:text-3xl text-white leading-tight">
+                          {destination.title}
+                        </h3>
+
+                        {isActive && (
+                          <p className="mt-2 text-xs font-light text-white/80 line-clamp-2 leading-relaxed">
+                            Une immersion exclusive et haut de gamme conçue par Velvet Escapes.
+                          </p>
+                        )}
+
+                        <div className="mt-5 flex items-center justify-between border-t border-white/20 pt-4">
+                          <Link
+                            to={destination.to}
+                            className="link-caps text-white text-[11px] font-medium tracking-widest uppercase flex items-center gap-2 hover:text-[#c5a059] transition-colors"
+                          >
+                            <span>{text.discover}</span>
+                          </Link>
+                          <Link
+                            to={destination.to}
+                            className="flex h-10 w-10 items-center justify-center rounded-full bg-white/15 backdrop-blur-md text-white transition-all duration-300 group-hover:bg-[#c5a059] group-hover:text-[#0c1f1e] group-hover:scale-110 shadow-lg"
+                          >
+                            →
+                          </Link>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Bottom Glassmorphic Pill Control Bar (Matching Reference Image 1) */}
+          <div className="mt-4 flex flex-col items-center gap-4 z-40 relative">
+            <div className="flex items-center gap-4 sm:gap-6 rounded-full bg-[#0c1f1e]/90 backdrop-blur-xl border border-[#c5a059]/40 p-2.5 pl-4 pr-4 shadow-[0_20px_50px_rgba(0,0,0,0.4)] text-white">
+              {/* Left Arrow Button */}
+              <button
+                type="button"
+                onClick={() => setDestIndex((prev) => (prev - 1 + filteredDestinations.length) % filteredDestinations.length)}
+                aria-label="Destination précédente"
+                className="flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white hover:bg-[#c5a059] hover:text-[#0c1f1e] transition-all duration-300 shadow-md text-lg font-bold"
+              >
+                ‹
+              </button>
+
+              {/* Center Active Item Preview */}
+              <div className="flex items-center gap-3 px-2 sm:px-4 py-1">
+                <img
+                  src={filteredDestinations[destIndex % filteredDestinations.length]?.img}
+                  alt="Active preview"
+                  className="h-10 w-10 rounded-full object-cover border border-[#c5a059]"
+                />
+                <div className="text-left hidden sm:block">
+                  <h4 className="font-display text-sm text-white font-semibold leading-tight">
+                    {filteredDestinations[destIndex % filteredDestinations.length]?.title}
+                  </h4>
+                  <p className="text-[9px] text-[#c5a059] tracking-wider uppercase font-medium">
+                    {filteredDestinations[destIndex % filteredDestinations.length]?.tag}
+                  </p>
+                </div>
+              </div>
+
+              {/* Right Arrow Button */}
+              <button
+                type="button"
+                onClick={() => setDestIndex((prev) => (prev + 1) % filteredDestinations.length)}
+                aria-label="Destination suivante"
+                className="flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white hover:bg-[#c5a059] hover:text-[#0c1f1e] transition-all duration-300 shadow-md text-lg font-bold"
+              >
+                ›
+              </button>
+            </div>
+
+            {/* Pagination Indicator Dots */}
+            <div className="flex items-center gap-2 mt-1">
+              {filteredDestinations.map((_, idx) => (
+                <button
+                  key={idx}
+                  type="button"
+                  onClick={() => setDestIndex(idx)}
+                  aria-label={`Aller à la slide ${idx + 1}`}
+                  className={`h-2 rounded-full transition-all duration-300 ${
+                    idx === (destIndex % filteredDestinations.length)
+                      ? "w-7 bg-[#c5a059]"
+                      : "w-2 bg-[#0c1f1e]/30 hover:bg-[#0c1f1e]/60"
+                  }`}
+                />
+              ))}
+            </div>
+          </div>
+        </section>
 
       {/* =========================================================================
           BRAND PILLARS / EXPERIENCE FEATURES
          ========================================================================= */}
-      <section className="bg-white px-6 py-28 sm:py-36 border-t border-[#e8e5de]">
-        <div className="mx-auto max-w-7xl">
+      <section className="bg-white px-8 sm:px-14 lg:px-20 xl:px-24 py-28 sm:py-36 border-t border-[#e8e5de]">
+        <div className="mx-auto max-w-[1600px]">
           <div className="flex flex-col items-center text-center max-w-3xl mx-auto" data-reveal>
             <span className="eyebrow text-[10px] text-[#a58a52]">
               {text.pillarsTitle}
@@ -735,38 +1008,62 @@ export default function Home({ locale }) {
       </section>
 
       {/* =========================================================================
-          EDITORIAL IMMERSION BANNER
+          EDITORIAL IMMERSION BANNER (Framed Card with Background Image)
          ========================================================================= */}
-      <section className="relative overflow-hidden bg-[#0c1f1e]">
-        <img
-          src="/public_html/ft2.jpg"
-          alt="Velvet Escapes Experience"
-          className="absolute inset-0 h-full w-full object-cover scale-105"
-        />
-
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/80 via-black/60 to-black/80" />
-        <div className="relative z-10 flex min-h-[50vh] flex-col items-center justify-center px-6 py-24 text-center md:min-h-[65vh]">
-          <span data-reveal className="eyebrow text-[10px] text-[#c5a059]">
-            Velvet Escapes
-          </span>
-
-          <h2
+      <section className="bg-[#f7f5f0] py-20 sm:py-28 border-t border-[#e8e5de]">
+        <div className="mx-auto max-w-[1200px] px-6 sm:px-12 lg:px-16 text-center">
+          {/* Framed Card Container with Background Image & Border Radius */}
+          <div
             data-reveal
-            className="mt-6 max-w-4xl font-display text-3xl leading-[1.2] text-white sm:text-5xl lg:text-6xl text-balance"
+            className="group relative flex flex-col items-center justify-center overflow-hidden rounded-[36px] border border-[#c5a059]/40 p-10 sm:p-16 lg:p-20 shadow-[0_30px_80px_rgba(0,0,0,0.65)]"
           >
-            {text.bannerTitle}
-          </h2>
+            {/* Background Image scoped inside the rounded card */}
+            <img
+              src="/public_html/ft2.jpg"
+              alt="Velvet Escapes Experience"
+              className="absolute inset-0 h-full w-full object-cover filter brightness-[0.75] transition-transform duration-1000 group-hover:scale-105"
+            />
 
-          <div data-reveal className="mt-8 rule-bronze w-24" />
+            {/* Dark & Ambient Radial Overlays inside the card */}
+            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0c1f1e]/90 via-black/50 to-[#0c1f1e]/80" />
+            <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(197,160,89,0.22)_0%,transparent_75%)]" />
 
-          <button
-            type="button"
-            onClick={openContact}
-            data-reveal
-            className="btn-gold mt-10 shadow-2xl"
-          >
-            {text.contact}
-          </button>
+            {/* Eyebrow Badge */}
+            <span className="relative z-10 inline-flex items-center gap-2 rounded-full bg-black/40 backdrop-blur-md px-5 py-1.5 text-[10px] font-medium tracking-[0.25em] text-[#c5a059] border border-[#c5a059]/50 uppercase shadow-lg">
+              <span>✦</span>
+              <span>Velvet Escapes</span>
+              <span>✦</span>
+            </span>
+
+            {/* Editorial Title */}
+            <h2 className="relative z-10 mt-8 max-w-3xl font-display text-3xl leading-[1.18] text-white sm:text-5xl lg:text-6xl text-balance drop-shadow-2xl font-light">
+              {text.bannerTitle}
+            </h2>
+
+            {/* Subtitle / Promise */}
+            <p className="relative z-10 mt-6 max-w-xl text-sm sm:text-base font-light text-white/90 leading-relaxed font-sans">
+              Une conciergerie privée et des séjours sur-mesure conçus avec une discrétion absolue et un raffinement sans compromis.
+            </p>
+
+            {/* Decorative Gold Line with Sparkle */}
+            <div className="relative z-10 mt-8 flex items-center gap-4">
+              <div className="h-[1px] w-12 bg-gradient-to-r from-transparent to-[#c5a059]" />
+              <span className="text-[#c5a059] text-xs">✦</span>
+              <div className="h-[1px] w-12 bg-gradient-to-l from-transparent to-[#c5a059]" />
+            </div>
+
+            {/* Premium Interactive CTA Button */}
+            <button
+              type="button"
+              onClick={openContact}
+              className="relative z-10 group/btn mt-10 inline-flex items-center justify-center overflow-hidden rounded-full bg-gradient-to-r from-[#c5a059] via-[#e5d3ab] to-[#c5a059] bg-[length:200%_auto] px-9 py-4 text-xs font-semibold uppercase tracking-[0.2em] text-[#0c1f1e] shadow-[0_15px_35px_rgba(197,160,89,0.35)] transition-all duration-500 hover:bg-right hover:scale-105 hover:shadow-[0_20px_45px_rgba(197,160,89,0.5)] border border-white/40"
+            >
+              <span>{text.contact}</span>
+              <span className="ml-3 text-sm transition-transform duration-300 group-hover/btn:translate-x-1.5">
+                →
+              </span>
+            </button>
+          </div>
         </div>
       </section>
     </main>
