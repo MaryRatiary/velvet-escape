@@ -9,7 +9,7 @@ import Lenis from 'lenis';
 // tremblement/clignotement quand le curseur reste immobile sur la carte.
 export const ScrollStackItem = ({ children, itemClassName = '' }) => (
   <div
-    className={`scroll-stack-card group relative w-full h-[60vh] min-h-[420px] max-h-[600px] my-6 overflow-hidden rounded-[2.5rem] border border-transparent shadow-[0_30px_100px_-20px_rgba(20,20,20,0.25)] box-border origin-top transform-gpu backface-hidden will-change-transform transition-colors duration-500 hover:border-[#a58a52]/40 ${itemClassName}`.trim()}
+    className={`scroll-stack-card group relative w-full h-[54vh] sm:h-[60vh] min-h-[350px] sm:min-h-[420px] max-h-[600px] my-4 sm:my-6 overflow-hidden rounded-[1.75rem] sm:rounded-[2.5rem] border border-transparent shadow-[0_30px_100px_-20px_rgba(20,20,20,0.25)] box-border origin-top transform-gpu backface-hidden will-change-transform transition-colors duration-500 hover:border-[#a58a52]/40 ${itemClassName}`.trim()}
     style={{
       backfaceVisibility: 'hidden',
       transformStyle: 'preserve-3d'
