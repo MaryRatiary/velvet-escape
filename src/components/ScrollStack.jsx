@@ -1,9 +1,15 @@
 import { useLayoutEffect, useRef, useCallback } from 'react';
 import Lenis from 'lenis';
 
+// La carte porte le transform JS du scroll-stack (translate3d / scale / blur)
+// ET l'état ":hover" (classe "group"). Sa taille (h-[60vh] ... max-h-[600px])
+// et sa hitbox sont strictement fixes en toutes circonstances : seule la
+// COULEUR de la bordure change au survol (jamais sa largeur, jamais de
+// transform déclenché par le hover lui-même), ce qui élimine tout
+// tremblement/clignotement quand le curseur reste immobile sur la carte.
 export const ScrollStackItem = ({ children, itemClassName = '' }) => (
   <div
-    className={`scroll-stack-card group relative w-full h-[60vh] min-h-[420px] max-h-[600px] my-6 overflow-hidden rounded-[2.5rem] border border-transparent shadow-[0_30px_100px_-20px_rgba(20,20,20,0.25)] box-border origin-top will-change-transform transition-colors duration-500 hover:border-[#a58a52]/40 ${itemClassName}`.trim()}
+    className={`scroll-stack-card group relative w-full h-[60vh] min-h-[420px] max-h-[600px] my-6 overflow-hidden rounded-[2.5rem] border border-transparent shadow-[0_30px_100px_-20px_rgba(20,20,20,0.25)] box-border origin-top transform-gpu backface-hidden will-change-transform transition-colors duration-500 hover:border-[#a58a52]/40 ${itemClassName}`.trim()}
     style={{
       backfaceVisibility: 'hidden',
       transformStyle: 'preserve-3d'
@@ -68,12 +74,22 @@ const ScrollStack = ({
 
   const getElementOffset = useCallback(
     element => {
+      if (!element) return 0;
+      let offset = 0;
+      let current = element;
       if (useWindowScroll) {
-        const rect = element.getBoundingClientRect();
-        return rect.top + window.scrollY;
+        while (current) {
+          offset += current.offsetTop;
+          current = current.offsetParent;
+        }
       } else {
-        return element.offsetTop;
+        const scroller = scrollerRef.current;
+        while (current && current !== scroller) {
+          offset += current.offsetTop;
+          current = current.offsetParent;
+        }
       }
+      return offset;
     },
     [useWindowScroll]
   );
@@ -149,6 +165,10 @@ const ScrollStack = ({
         Math.abs(lastTransform.blur - newTransform.blur) > 0.1;
 
       if (hasChanged) {
+        // translate3d(...) force la couche GPU dédiée à la carte : combiné à
+        // backface-visibility: hidden et transform-gpu sur la classe, cela
+        // évite tout repaint hasardeux (donc tout tremblement visuel) pendant
+        // que le curseur reste immobile au survol.
         const transform = `translate3d(0, ${newTransform.translateY}px, 0) scale(${newTransform.scale}) rotate(${newTransform.rotation}deg)`;
         const filter = newTransform.blur > 0 ? `blur(${newTransform.blur}px)` : '';
 
