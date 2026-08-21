@@ -1,9 +1,13 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { useReveal } from "../hooks/useReveal";
 import { WHATSAPP_NUMBER, openContact } from "../lib/contact";
 import { Link } from "react-router-dom";
+import GlareHover from "./GlareHover";
+import SplitText from "./SplitText";
+import ScrollStack, { ScrollStackItem } from "./ScrollStack";
 
 const MOBILE_QUERY = "(max-width: 767px), (orientation: portrait)";
+
 const ui = {
   fr: {
     home: "Accueil",
@@ -11,7 +15,7 @@ const ui = {
     discover: "Découvrir",
     highlights: "Points forts",
     presentation: "Présentation",
-    experience: "L’expérience",
+    experience: "L'expérience",
     previous: "Destination précédente",
     next: "Destination suivante",
     waOffer: "Je veux une offre pour",
@@ -43,15 +47,6 @@ const ui = {
   },
 };
 
-const gridSpans = [
-  "col-span-2 row-span-2 md:col-span-4 md:row-span-2",
-  "col-span-1 md:col-span-2",
-  "col-span-1 md:col-span-2",
-  "col-span-1 md:col-span-3",
-  "col-span-1 md:col-span-3",
-];
-
-/** Petite icône circulaire qui apparaît au survol des visuels (clin d’œil à l’icône ronde de l’inspiration) */
 function HoverCircle() {
   return (
     <span className="pointer-events-none absolute inset-0 flex items-center justify-center opacity-0 transition-opacity duration-500 group-hover:opacity-100">
@@ -70,12 +65,28 @@ export default function DestinationPage({ locale, data }) {
   const revealRef = useReveal();
   const [isMobile, setIsMobile] = useState(() => window.matchMedia(MOBILE_QUERY).matches);
 
+  // États Story
+  const [isStoryExpanded, setIsStoryExpanded] = useState(false);
+  const [isClosingStory, setIsClosingStory] = useState(false);
+  const storySectionRef = useRef(null);
+
   useEffect(() => {
     const mediaQuery = window.matchMedia(MOBILE_QUERY);
     const onChange = (event) => setIsMobile(event.matches);
     mediaQuery.addEventListener("change", onChange);
     return () => mediaQuery.removeEventListener("change", onChange);
   }, []);
+
+  const handleCloseStory = () => {
+    setIsClosingStory(true);
+    if (storySectionRef.current) {
+      storySectionRef.current.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+    setTimeout(() => {
+      setIsStoryExpanded(false);
+      setIsClosingStory(false);
+    }, 450);
+  };
 
   const showHeroVideo = data.heroVideo && isMobile;
   const story = text.story || data.copy.fr.story;
@@ -143,7 +154,6 @@ export default function DestinationPage({ locale, data }) {
             {data.name}
           </h1>
 
-          {/* pastille pill façon "barre" flottante, sans faux champs de réservation */}
           <div className="animate-appeared a-delay-3 mt-10 flex items-center gap-4 rounded-full border border-white/25 bg-white/10 p-1.5 pl-6 backdrop-blur-md">
             <span className="hidden text-[11px] uppercase tracking-[0.22em] text-white/75 sm:inline">
               {data.name}
@@ -166,7 +176,7 @@ export default function DestinationPage({ locale, data }) {
         </div>
       </section>
 
-      {/* ---------- PRESENTATION (mise en page éditoriale asymétrique) ---------- */}
+      {/* ---------- PRESENTATION ---------- */}
       <section className="border-b border-[#141414]/8 bg-white px-6 py-24 sm:py-32">
         <div className="mx-auto grid max-w-6xl gap-10 md:grid-cols-[0.85fr_1.15fr] md:gap-16">
           <div data-reveal>
@@ -184,7 +194,7 @@ export default function DestinationPage({ locale, data }) {
         </div>
       </section>
 
-      {/* ---------- HIGHLIGHTS — cartes façon "suite", empilées et alternées ---------- */}
+      {/* ---------- HIGHLIGHTS ---------- */}
       <section className="bg-white px-6 py-24 sm:py-32">
         <div className="mx-auto flex max-w-6xl flex-col gap-10 md:gap-14">
           {highlights.map((highlight, index) => {
@@ -234,36 +244,105 @@ export default function DestinationPage({ locale, data }) {
         </div>
       </section>
 
-      {/* ---------- STORY ---------- */}
+      {/* ---------- STORY SECTION ---------- */}
       {story && (
-        <section className="bg-[#f7f5f0] px-6 py-24 sm:py-32">
-          <div className="mx-auto max-w-3xl rounded-[2.5rem] border border-[#141414]/8 bg-white px-6 py-14 sm:px-14 sm:py-20">
-            <div className="flex flex-col items-center text-center">
-              <p data-reveal className="eyebrow text-[10px] font-semibold uppercase tracking-[0.28em] text-[#a58a52]">
-                {labels.experience}
-              </p>
-              {story.subtitle && (
-                <h2
-                  data-reveal
-                  className="mt-7 font-display text-3xl leading-[1.2] tracking-tight text-[#141414] sm:text-4xl text-balance"
-                >
-                  {story.subtitle}
-                </h2>
-              )}
-              <div data-reveal className="mt-7 h-px w-14 bg-[#a58a52]" />
+        <section ref={storySectionRef} className="scroll-mt-10 bg-[#f7f5f0] px-6 py-24 sm:py-32 transition-all duration-700">
+          {!isStoryExpanded ? (
+            <div className="mx-auto max-w-4xl cursor-pointer" onClick={() => setIsStoryExpanded(true)}>
+              <GlareHover
+                width="100%"
+                height="auto"
+                background="#a58a52"
+                borderRadius="2rem"
+                borderColor="rgba(165, 138, 82, 0.4)"
+                glareColor="#ffffff"
+                glareOpacity={0.6}
+                glareAngle={-45}
+                glareSize={250}
+                transitionDuration={650}
+                className="p-10 sm:p-16 text-center text-white shadow-2xl transition-transform duration-500 hover:scale-[1.01]"
+              >
+                <div className="flex flex-col items-center gap-6">
+                  <span className="inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/15 px-4 py-1.5 text-[9px] font-semibold uppercase tracking-[0.3em] text-white backdrop-blur-md">
+                    N°01 — {labels.experience}
+                  </span>
+
+                  {story.subtitle && (
+                    <h2 className="font-display text-3xl leading-[1.25] tracking-tight text-white sm:text-4xl lg:text-5xl text-balance">
+                      {story.subtitle}
+                    </h2>
+                  )}
+
+                  <div className="h-px w-16 bg-white/40" />
+
+                  <div className="inline-flex items-center gap-3 rounded-full bg-white px-8 py-3.5 text-[11px] font-semibold uppercase tracking-[0.25em] text-[#141414] shadow-lg transition-transform duration-300 hover:scale-105">
+                    <span>Découvrir l'expérience</span>
+                    <span>↓</span>
+                  </div>
+                </div>
+              </GlareHover>
             </div>
-            <div className="mt-11 space-y-6">
-              {story.paragraphs.map((paragraph, index) => (
-                <p
-                  key={index}
-                  data-reveal
-                  className="text-[15px] font-light leading-8 text-[#3c3c3c] sm:text-base"
+          ) : (
+            <div
+              className={`mx-auto max-w-6xl rounded-[2.5rem] border border-[#141414]/8 bg-white p-8 sm:p-16 shadow-xl transition-all duration-500 ease-out ${
+                isClosingStory
+                  ? "opacity-0 scale-95 -translate-y-4"
+                  : "opacity-100 scale-100 translate-y-0"
+              }`}
+            >
+              <div className="flex flex-col items-start justify-between gap-6 border-b border-[#141414]/8 pb-8 sm:flex-row sm:items-center">
+                <div>
+                  <p className="eyebrow text-[10px] font-semibold uppercase tracking-[0.28em] text-[#a58a52]">
+                    {labels.experience}
+                  </p>
+                  {story.subtitle && (
+                    <h2 className="mt-3 font-display text-2xl text-[#141414] sm:text-3xl">
+                      {story.subtitle}
+                    </h2>
+                  )}
+                </div>
+                <button
+                  type="button"
+                  onClick={handleCloseStory}
+                  className="rounded-full border border-[#a58a52]/30 bg-[#f7f5f0] px-6 py-2.5 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#a58a52] transition-colors hover:bg-[#a58a52] hover:text-white whitespace-nowrap"
                 >
-                  {paragraph}
-                </p>
-              ))}
+                  Fermer ↑
+                </button>
+              </div>
+
+              <div className="mt-12 grid gap-8 md:grid-cols-2 lg:gap-12">
+                {story.paragraphs.map((paragraph, index) => (
+                  <div key={index} className="flex gap-4">
+                    <span className="font-display text-lg italic text-[#a58a52]/60 select-none flex-shrink-0">
+                      {String(index + 1).padStart(2, "0")}.
+                    </span>
+                    <SplitText
+                      text={paragraph}
+                      className="text-[15px] font-light leading-8 text-[#3c3c3c] sm:text-base"
+                      delay={20}
+                      duration={0.8}
+                      ease="power3.out"
+                      splitType="words"
+                      from={{ opacity: 0, y: 10 }}
+                      to={{ opacity: 1, y: 0 }}
+                      threshold={0.15}
+                      textAlign="left"
+                    />
+                  </div>
+                ))}
+              </div>
+
+              <div className="mt-12 flex justify-center border-t border-[#141414]/8 pt-8">
+                <button
+                  type="button"
+                  onClick={handleCloseStory}
+                  className="rounded-full bg-[#141414] px-8 py-3 text-[10px] font-medium uppercase tracking-[0.22em] text-white transition-colors hover:bg-[#a58a52]"
+                >
+                  Réduire le récit ↑
+                </button>
+              </div>
             </div>
-          </div>
+          )}
         </section>
       )}
 
@@ -275,14 +354,20 @@ export default function DestinationPage({ locale, data }) {
               {labels.highlights}
             </p>
           </div>
-          <div className="mt-10 flex flex-col gap-3" data-reveal>
+          <div className="mt-10 flex flex-col gap-3.5" data-reveal>
             {(text.features || []).map((feature) => (
               <div
                 key={feature}
-                className="group rounded-2xl border border-[#141414]/8 px-6 py-5 text-center transition-all duration-300 hover:border-[#a58a52]/40 hover:bg-[#f7f5f0]"
+                className="group relative flex items-center justify-between rounded-2xl border border-[#141414]/8 bg-white px-8 py-5.5 text-center transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-1.5 hover:scale-[1.015] hover:border-[#a58a52]/50 hover:bg-[#fcfbf9] hover:shadow-[0_20px_45px_-15px_rgba(165,138,82,0.2)] cursor-default"
               >
-                <span className="font-display text-xl text-[#141414] transition-colors duration-300 group-hover:text-[#a58a52] sm:text-[22px]">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#a58a52] opacity-0 transition-all duration-500 group-hover:opacity-100 group-hover:scale-125" />
+
+                <span className="font-display text-xl text-[#141414] transition-all duration-500 group-hover:translate-x-1 group-hover:text-[#a58a52] sm:text-[22px]">
                   {feature}
+                </span>
+
+                <span className="text-xs text-[#a58a52] opacity-0 transition-all duration-500 group-hover:opacity-100 group-hover:translate-x-1">
+                  ✦
                 </span>
               </div>
             ))}
@@ -290,38 +375,69 @@ export default function DestinationPage({ locale, data }) {
         </div>
       </section>
 
-      {/* ---------- MOSAIC GALLERY ---------- */}
-      {data.mosaic && (
-        <section className="bg-[#f7f5f0] px-6 py-24 sm:py-28">
-          <div className="mx-auto max-w-6xl">
+      {/* ---------- MOSAIC GALLERY (SCROLL STACK — HOVER SANS TRANSFORM) ---------- */}
+      {data.mosaic && data.mosaic.length > 0 && (
+        <section className="bg-[#f7f5f0] px-6 py-24 sm:py-28 overflow-hidden">
+          <div className="mx-auto max-w-5xl">
             <div className="flex flex-col items-center text-center" data-reveal>
               <p className="eyebrow text-[10px] font-semibold uppercase tracking-[0.28em] text-[#a58a52]">
                 {labels.gallery}
               </p>
+              <h2 className="mt-3 font-display text-3xl text-[#141414] sm:text-4xl">
+                {data.name}
+              </h2>
+              <div className="mt-6 h-px w-14 bg-[#a58a52]" />
             </div>
-            <div className="mt-12 grid grid-cols-2 gap-3 [grid-auto-rows:150px] sm:gap-4 sm:[grid-auto-rows:190px] md:grid-cols-6 md:[grid-auto-rows:220px] lg:[grid-auto-rows:260px]">
+
+            <ScrollStack useWindowScroll={true} className="mt-8">
               {data.mosaic.map((tile, index) => (
-                <div
-                  key={tile}
-                  data-reveal
-                  className={`group relative overflow-hidden rounded-[1.25rem] ${gridSpans[index % gridSpans.length]}`}
-                >
-                  <img
-                    src={tile}
-                    alt={`${data.name} ${index + 1}`}
-                    loading="lazy"
-                    className="img-zoom h-full w-full object-cover"
-                  />
-                  <div className="pointer-events-none absolute inset-0 bg-black/0 transition-colors duration-500 group-hover:bg-black/20" />
-                  <HoverCircle />
-                </div>
+                <ScrollStackItem key={`${data.name}-mosaic-${index}`}>
+                  {/*
+                    ScrollStackItem porte à la fois le transform JS (Lenis) et la
+                    classe "group" : c'est donc elle — et elle seule — qui reçoit
+                    l'état :hover (sa bordure champagne le confirme dans
+                    ScrollStack.jsx). Tout le contenu ci-dessous est purement
+                    décoratif et pointer-events-none, afin que le curseur "passe
+                    au travers" jusqu'à la carte sans jamais déclencher de
+                    transition-transform concurrente sur l'image.
+                  */}
+                  <div className="pointer-events-none relative h-full w-full overflow-hidden">
+                    <img
+                      src={tile}
+                      alt={`${data.name} — ${labels.gallery} ${index + 1}`}
+                      loading="lazy"
+                      className="pointer-events-none h-full w-full object-cover"
+                    />
+
+                    {/* Voile de lisibilité permanent, pour les badges */}
+                    <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/65 via-black/0 to-black/15" />
+
+                    {/* Voile d'assombrissement au survol — opacité uniquement, aucun transform */}
+                    <div className="pointer-events-none absolute inset-0 bg-black/20 opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
+
+                    {/* Badge numérique en verre dépoli — fixe, toujours lisible */}
+                    <div className="pointer-events-none absolute left-6 top-6 inline-flex items-center gap-2 rounded-full border border-white/20 bg-black/30 px-4 py-1.5 text-[10px] font-semibold uppercase tracking-[0.22em] text-white backdrop-blur-md">
+                      {String(index + 1).padStart(2, "0")} / {labels.gallery}
+                    </div>
+
+                    {/* Légende éditoriale — nom de la destination + compteur global */}
+                    <div className="pointer-events-none absolute inset-x-6 bottom-6 flex items-end justify-between gap-4">
+                      <span className="font-display text-2xl leading-tight text-white sm:text-3xl">
+                        {data.name}
+                      </span>
+                      <span className="hidden shrink-0 rounded-full border border-white/25 bg-white/10 px-3 py-1 text-[10px] font-medium tracking-[0.18em] text-white/85 backdrop-blur-md sm:inline-block">
+                        {String(index + 1).padStart(2, "0")} / {String(data.mosaic.length).padStart(2, "0")}
+                      </span>
+                    </div>
+                  </div>
+                </ScrollStackItem>
               ))}
-            </div>
+            </ScrollStack>
           </div>
         </section>
       )}
 
-      {/* ---------- BANNER CTA — carte flottante façon "More than a stay" ---------- */}
+      {/* ---------- BANNER CTA ---------- */}
       <section className="bg-white px-6 py-16 sm:py-20">
         <div className="relative mx-auto max-w-6xl overflow-hidden rounded-[2.5rem]">
           <img
