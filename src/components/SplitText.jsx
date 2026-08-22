@@ -19,7 +19,9 @@ const SplitText = ({
   rootMargin = '-100px',
   textAlign = 'center',
   tag = 'p',
-  onLetterAnimationComplete
+  onLetterAnimationComplete,
+  shouldAnimateImmediately = false,
+  staggerDelay = 0, // Délai supplémentaire pour l'effet cascade inter-paragraphes
 }) => {
   const ref = useRef(null);
   const animationCompletedRef = useRef(false);
@@ -44,9 +46,15 @@ const SplitText = ({
   useGSAP(
     () => {
       if (!ref.current || !text || !fontsLoaded) return;
-      // Prevent re-animation if already completed
-      if (animationCompletedRef.current) return;
       const el = ref.current;
+
+      // ✅ RESET : Réinitialiser l'état d'animation
+      if (animationCompletedRef.current && !shouldAnimateImmediately) {
+        animationCompletedRef.current = false;
+      }
+
+      // Prevent re-animation if already completed (sauf si shouldAnimateImmediately change)
+      if (animationCompletedRef.current && !shouldAnimateImmediately) return;
 
       if (el._rbsplitInstance) {
         try {
@@ -57,17 +65,17 @@ const SplitText = ({
         el._rbsplitInstance = null;
       }
 
-      const startPct = (1 - threshold) * 100;
-      const marginMatch = /^(-?\d+(?:\.\d+)?)(px|em|rem|%)?$/.exec(rootMargin);
+      // Calcul du start basé sur rootMargin
+      const marginMatch = /^(-?\d+(?:\.\d+)?)(px|em|rem|%)?/.exec(rootMargin);
       const marginValue = marginMatch ? parseFloat(marginMatch[1]) : 0;
-      const marginUnit = marginMatch ? marginMatch[2] || 'px' : 'px';
-      const sign =
-        marginValue === 0
-          ? ''
-          : marginValue < 0
-            ? `-=${Math.abs(marginValue)}${marginUnit}`
-            : `+=${marginValue}${marginUnit}`;
-      const start = `top ${startPct}%${sign}`;
+
+      let start = 'top 88%';
+
+      if (marginValue < 0) {
+        start = 'top 85%';
+      } else if (marginValue > 0) {
+        start = 'top 90%';
+      }
 
       let targets;
       const assignTargets = self => {
@@ -87,29 +95,54 @@ const SplitText = ({
         reduceWhiteSpace: false,
         onSplit: self => {
           assignTargets(self);
-          return gsap.fromTo(
-            targets,
-            { ...from },
-            {
-              ...to,
-              duration,
-              ease,
-              stagger: delay / 1000,
-              scrollTrigger: {
-                trigger: el,
-                start,
-                once: true,
-                fastScrollEnd: true,
-                anticipatePin: 0.4
-              },
-              onComplete: () => {
-                animationCompletedRef.current = true;
-                onCompleteRef.current?.();
-              },
-              willChange: 'transform, opacity',
-              force3D: true
-            }
-          );
+
+          // ✅ DÉCISION : Animation immédiate OU ScrollTrigger ?
+          if (shouldAnimateImmediately) {
+            // Animation immédiate (pour reveal à l'ouverture du Story)
+            return gsap.fromTo(
+              targets,
+              { ...from },
+              {
+                ...to,
+                duration,
+                ease,
+                stagger: delay / 1000,
+                delay: staggerDelay / 1000, // Délai inter-paragraphes pour la cascade
+                onComplete: () => {
+                  animationCompletedRef.current = true;
+                  onCompleteRef.current?.();
+                },
+                willChange: 'transform, opacity',
+                force3D: true
+              }
+            );
+          } else {
+            // Animation au scroll (ScrollTrigger)
+            return gsap.fromTo(
+              targets,
+              { ...from },
+              {
+                ...to,
+                duration,
+                ease,
+                stagger: delay / 1000,
+                scrollTrigger: {
+                  trigger: el,
+                  start,
+                  once: true,
+                  fastScrollEnd: true,
+                  anticipatePin: 0.4,
+                  invalidateOnRefresh: true
+                },
+                onComplete: () => {
+                  animationCompletedRef.current = true;
+                  onCompleteRef.current?.();
+                },
+                willChange: 'transform, opacity',
+                force3D: true
+              }
+            );
+          }
         }
       });
       el._rbsplitInstance = splitInstance;
@@ -137,7 +170,9 @@ const SplitText = ({
         JSON.stringify(to),
         threshold,
         rootMargin,
-        fontsLoaded
+        fontsLoaded,
+        shouldAnimateImmediately, // ✅ CRUCIAL : Re-trigger si ce prop change
+        staggerDelay // ✅ CRUCIAL : Re-trigger si ce prop change
       ],
       scope: ref
     }
@@ -149,7 +184,7 @@ const SplitText = ({
       wordWrap: 'break-word',
       willChange: 'transform, opacity'
     };
-    const classes = `split-parent overflow-hidden inline-block whitespace-normal ${className}`;
+    const classes = `split-parent overflow-hidden w-full whitespace-normal ${className}`;
     const Tag = tag || 'p';
 
     return (

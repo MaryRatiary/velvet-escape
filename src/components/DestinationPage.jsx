@@ -2,22 +2,20 @@ import { useEffect, useState, useRef } from "react";
 import { useReveal } from "../hooks/useReveal";
 import { WHATSAPP_NUMBER, openContact } from "../lib/contact";
 import { Link } from "react-router-dom";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import gsap from "gsap";
 import GlareHover from "./GlareHover";
 import SplitText from "./SplitText";
 import ScrollStack, { ScrollStackItem } from "./ScrollStack";
 
 const MOBILE_QUERY = "(max-width: 767px), (orientation: portrait)";
 
-// Classes anti-jitter partagées : à poser UNIQUEMENT sur l'élément qui zoome
-// (jamais sur le conteneur qui porte la hitbox), pour éviter tout
-// tremblement/clignotement au survol immobile.
 const IMG_HOVER_ZOOM =
   "transform-gpu backface-hidden will-change-transform [transform:translateZ(0)] transition-transform duration-700 ease-out";
 
-// Timings du morphing de la section Story — partagés entre le handler et les
-// classes Tailwind pour rester parfaitement synchronisés.
-const STORY_TEXT_FADE_MS = 300; // fondu rapide du contenu texte
-const STORY_MORPH_MS = 700; // expansion / rétraction organique du conteneur
+const STORY_TEXT_FADE_MS = 300;
+const STORY_MORPH_MS = 700;
+const STORY_PARAGRAPH_REVEAL_MS = 600; // Durée de chaque animation de paragraphe
 
 const ui = {
   fr: {
@@ -70,19 +68,60 @@ function HoverCircle() {
   );
 }
 
+// Composant pour chaque paragraphe avec animation scroll-triggered + reveal
+function StoryParagraph({ paragraph, index, shouldAnimate, resetKey }) {
+  const paragraphRef = useRef(null);
+
+  // Reveal animation à l'ouverture du story
+  useEffect(() => {
+    if (!paragraphRef.current || !shouldAnimate) return;
+
+    // Assurer que le wrapper est visible avec opacity 1
+    gsap.to(paragraphRef.current, {
+      opacity: 1,
+      duration: 0,
+      overwrite: "auto",
+    });
+  }, [shouldAnimate, resetKey]);
+
+  return (
+    <div
+      ref={paragraphRef}
+      className="flex gap-3 sm:gap-4 min-w-0 opacity-100"
+      style={{ opacity: shouldAnimate ? 1 : 1 }}
+    >
+      <span className="font-display text-lg italic text-[#a58a52]/60 select-none flex-shrink-0">
+        {String(index + 1).padStart(2, "0")}.
+      </span>
+      <SplitText
+        key={`${resetKey}-${index}`}
+        text={paragraph}
+        className="text-[14px] sm:text-[15px] font-light leading-7 sm:leading-8 text-[#3c3c3c] md:text-base min-w-0"
+        delay={20}
+        duration={0.7}
+        ease="power2.out"
+        splitType="words"
+        from={{ opacity: 0, y: 8 }}
+        to={{ opacity: 1, y: 0 }}
+        threshold={0.1}
+        rootMargin="0px 0px -30px 0px"
+        textAlign="left"
+        shouldAnimateImmediately={shouldAnimate}
+        staggerDelay={index * 80}
+      />
+    </div>
+  );
+}
+
 export default function DestinationPage({ locale, data }) {
   const text = data.copy[locale] || data.copy.fr;
   const labels = ui[locale] || ui.fr;
   const revealRef = useReveal();
   const [isMobile, setIsMobile] = useState(() => window.matchMedia(MOBILE_QUERY).matches);
 
-  // ---------- États Story (morphing) ----------
-  // "collapsed"  → carte dorée compacte visible, panneau replié
-  // "expanding"  → le panneau grandit (700ms), le texte reste invisible
-  // "expanded"   → panneau grand ouvert, texte visible
-  // "collapsing" → le texte s'est déjà effacé, le panneau se rétracte (700ms)
   const [storyPhase, setStoryPhase] = useState("collapsed");
   const [storyContentVisible, setStoryContentVisible] = useState(false);
+  const [storyResetKey, setStoryResetKey] = useState(0);
   const storySectionRef = useRef(null);
   const storyTimeoutsRef = useRef([]);
 
@@ -93,14 +132,22 @@ export default function DestinationPage({ locale, data }) {
     return () => mediaQuery.removeEventListener("change", onChange);
   }, []);
 
-  // Nettoyage des timers de morphing si le composant est démonté en cours
-  // d'animation (navigation rapide entre destinations, par ex.).
   useEffect(() => {
     return () => {
       storyTimeoutsRef.current.forEach((id) => window.clearTimeout(id));
       storyTimeoutsRef.current = [];
     };
   }, []);
+
+  // Refresh ScrollTrigger quand le story est complètement déployé
+  useEffect(() => {
+    if (storyPhase === "expanded" && storyContentVisible) {
+      const refreshTimeout = window.setTimeout(() => {
+        ScrollTrigger.refresh();
+      }, 50);
+      return () => window.clearTimeout(refreshTimeout);
+    }
+  }, [storyPhase, storyContentVisible]);
 
   const handleOpenStory = () => {
     if (storyPhase !== "collapsed") return;
@@ -114,39 +161,63 @@ export default function DestinationPage({ locale, data }) {
 
   const handleCloseStory = () => {
     if (storyPhase !== "expanded") return;
-    // 1) Le contenu texte s'efface d'abord, rapidement, pendant que le
-    //    conteneur reste encore grand ouvert.
+
+    // Libère le focus pour éviter le blocage aria-hidden
+    if (document.activeElement instanceof HTMLElement) {
+      document.activeElement.blur();
+    }
+
     setStoryContentVisible(false);
     const shrinkTimeout = window.setTimeout(() => {
-      // 2) Le conteneur se rétracte élégamment vers la taille de la carte,
-      //    tandis que la carte dorée réapparaît en fondu — et l'auto-scroll
-      //    se déclenche en même temps, parfaitement synchronisé.
       setStoryPhase("collapsing");
       if (storySectionRef.current) {
         storySectionRef.current.scrollIntoView({ behavior: "smooth", block: "start" });
       }
       const settleTimeout = window.setTimeout(() => {
         setStoryPhase("collapsed");
+        // Incrémenter la clé pour réinitialiser les animations au prochain ouverture
+        setStoryResetKey((prev) => prev + 1);
       }, STORY_MORPH_MS);
       storyTimeoutsRef.current.push(settleTimeout);
     }, STORY_TEXT_FADE_MS);
     storyTimeoutsRef.current.push(shrinkTimeout);
   };
 
-  // Cible visuelle "grande" : vraie pendant l'expansion ET tant que le
-  // panneau est ouvert ; redevient fausse dès que la rétraction démarre, ce
-  // qui pilote le morphing dans les deux sens avec la même transition CSS.
   const storyOpen = storyPhase === "expanding" || storyPhase === "expanded";
-
   const showHeroVideo = data.heroVideo && isMobile;
   const story = text.story || data.copy.fr.story;
   const introTitle = text.introTitle || data.intro?.title;
   const highlights = text.highlights || data.highlights || [];
   const waLink = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(`${labels.waOffer} ${data.name}`)}`;
 
+  // Logique adaptative pour la grille de paragraphes
+  const getParagraphGridClass = () => {
+    if (!story || !story.paragraphs) return "grid-cols-1";
+    const paragraphCount = story.paragraphs.length;
+
+    if (paragraphCount === 1) {
+      return "grid-cols-1";
+    } else if (paragraphCount === 2) {
+      return "md:grid-cols-2";
+    } else {
+      return "md:grid-cols-2 lg:grid-cols-3";
+    }
+  };
+
+  const getParagraphContainerClass = () => {
+    if (!story || !story.paragraphs) return "mx-auto max-w-7xl";
+    const paragraphCount = story.paragraphs.length;
+
+    if (paragraphCount === 1) {
+      return "mx-auto max-w-3xl";
+    } else {
+      return "mx-auto max-w-7xl";
+    }
+  };
+
   return (
     <main ref={revealRef} className="bg-white text-[#141414]">
-      {/* ---------- HERO ---------- */}
+      {/* HERO */}
       <section className="relative h-[72dvh] min-h-[460px] overflow-hidden rounded-b-[2.5rem] bg-[#0c1f1e] sm:h-[80dvh] sm:min-h-[500px] sm:rounded-b-[3rem] md:h-[100dvh] md:min-h-[560px]">
         {showHeroVideo ? (
           <video
@@ -226,7 +297,7 @@ export default function DestinationPage({ locale, data }) {
         </div>
       </section>
 
-      {/* ---------- PRESENTATION ---------- */}
+      {/* PRESENTATION */}
       <section className="border-b border-[#141414]/8 bg-white px-4 py-16 sm:px-6 sm:py-24 lg:py-32">
         <div className="mx-auto grid max-w-6xl items-center justify-center gap-8 sm:gap-10 md:grid-cols-[0.85fr_1.15fr] md:gap-16">
           <div data-reveal>
@@ -244,7 +315,7 @@ export default function DestinationPage({ locale, data }) {
         </div>
       </section>
 
-      {/* ---------- HIGHLIGHTS ---------- */}
+      {/* HIGHLIGHTS */}
       <section className="bg-white px-4 py-16 sm:px-6 sm:py-24 lg:py-32">
         <div className="mx-auto flex max-w-6xl flex-col gap-8 sm:gap-10 md:gap-14">
           {highlights.map((highlight, index) => {
@@ -253,14 +324,8 @@ export default function DestinationPage({ locale, data }) {
               <article
                 key={highlight.title}
                 data-reveal
-                className="group grid items-center gap-6 sm:gap-8 rounded-[1.75rem] sm:rounded-[2rem] border border-[#141414]/8 bg-white p-5 sm:p-8 shadow-[0_25px_70px_-45px_rgba(20,20,20,0.35)] transition-shadow duration-500 hover:shadow-[0_35px_90px_-40px_rgba(165,168,80,0.25)] md:grid-cols-2 md:gap-14 md:p-10"
+                className="group grid items-center gap-6 sm:gap-8 rounded-[1.75rem] sm:rounded-[2rem] border border-[#141414]/8 bg-white p-5 sm:p-8 shadow-[0_25px_70px_-45px_rgba(20,20,20,0.35)] transition-all duration-500 hover:shadow-[0_35px_90px_-40px_rgba(165,138,82,0.25)] hover:-translate-y-1.5 hover:scale-[1.015] md:grid-cols-2 md:gap-14 md:p-10"
               >
-                {/*
-                  Hitbox fixe : ce conteneur (group, overflow-hidden) ne bouge
-                  jamais. Seule l'image enfant reçoit le scale au survol, ce
-                  qui empêche tout clignotement/vibration quand le curseur
-                  reste immobile.
-                */}
                 <div
                   className={`relative overflow-hidden rounded-[1.25rem] sm:rounded-[1.5rem] w-full min-w-0 ${imageFirst ? "md:order-1" : "md:order-2"}`}
                 >
@@ -302,22 +367,22 @@ export default function DestinationPage({ locale, data }) {
         </div>
       </section>
 
-      {/* ---------- STORY SECTION (MORPHING) ---------- */}
+      {/* STORY SECTION - REFONTE FULL-WIDTH SANS ENCADRÉ */}
       {story && (
         <section
           ref={storySectionRef}
           className="scroll-mt-10 bg-[#f7f5f0] px-4 py-16 sm:px-6 sm:py-24 lg:py-32"
         >
-          <div className="mx-auto max-w-6xl">
-            {/* --- Couche compacte : la carte dorée GlareHover --- */}
+          <div className="w-full">
+            {/* Couche compacte : Carte dorée GlareHover */}
             <div
               className={`grid overflow-hidden transition-[grid-template-rows,opacity] duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] ${
                 storyOpen ? "grid-rows-[0fr] opacity-0" : "grid-rows-[1fr] opacity-100"
               }`}
-              aria-hidden={storyOpen}
+              inert={storyOpen}
             >
               <div className="min-h-0 overflow-hidden">
-                <div className="mx-auto max-w-4xl cursor-pointer" onClick={handleOpenStory}>
+                <div className="mx-auto max-w-4xl cursor-pointer px-4 sm:px-6" onClick={handleOpenStory}>
                   <GlareHover
                     width="100%"
                     height="auto"
@@ -354,22 +419,23 @@ export default function DestinationPage({ locale, data }) {
               </div>
             </div>
 
-            {/* --- Couche déployée : le grand panneau d'expérience --- */}
+            {/* Couche déployée : Panneau full-width fluide SANS ENCADRÉ + grille adaptative */}
             <div
-              className={`grid overflow-hidden transition-[grid-template-rows,opacity] duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+              className={`grid overflow-visible transition-[grid-template-rows,opacity] duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] ${
                 storyOpen ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
               }`}
-              aria-hidden={!storyOpen}
+              inert={!storyOpen}
             >
-              <div className="min-h-0 overflow-hidden">
+              <div className="min-h-0 overflow-visible">
                 <div
-                  className={`rounded-[1.75rem] sm:rounded-[2.5rem] border border-[#141414]/8 bg-white p-5 sm:p-10 md:p-16 transition-opacity ease-out ${
+                  className={`w-full transition-opacity ease-out ${
                     storyContentVisible
                       ? "opacity-100 duration-500"
                       : "opacity-0 duration-300"
                   }`}
                 >
-                  <div className="flex flex-col items-start justify-between gap-4 border-b border-[#141414]/8 pb-6 sm:flex-row sm:items-center sm:pb-8">
+                  {/* En-tête + bouton fermer */}
+                  <div className="mx-auto max-w-7xl px-4 sm:px-6 flex flex-col items-start justify-between gap-4 border-b border-[#141414]/8 pb-6 sm:flex-row sm:items-center sm:pb-8">
                     <div>
                       <p className="eyebrow text-[10px] font-semibold uppercase tracking-[0.28em] text-[#a58a52]">
                         {labels.experience}
@@ -383,39 +449,31 @@ export default function DestinationPage({ locale, data }) {
                     <button
                       type="button"
                       onClick={handleCloseStory}
-                      className="rounded-full border border-[#a58a52]/30 bg-[#f7f5f0] px-5 py-2 sm:px-6 sm:py-2.5 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#a58a52] transition-colors hover:bg-[#a58a52] hover:text-white whitespace-nowrap min-h-[40px] inline-flex items-center justify-center"
+                      className="rounded-full border border-[#a58a52]/30 bg-[#f7f5f0] px-5 py-2 sm:px-6 sm:py-2.5 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#a58a52] transition-all duration-500 hover:bg-[#a58a52] hover:text-white hover:-translate-y-1 hover:scale-[1.015] whitespace-nowrap min-h-[40px] inline-flex items-center justify-center flex-shrink-0"
                     >
                       Fermer ↑
                     </button>
                   </div>
 
-                  <div className="mt-8 sm:mt-12 grid gap-6 sm:gap-8 md:grid-cols-2 lg:gap-12">
+                  {/* Grille de paragraphes adaptative - FULL-WIDTH SANS ENCADRÉ */}
+                  <div className={`mt-8 sm:mt-12 mx-auto max-w-7xl px-4 sm:px-6 grid gap-6 sm:gap-8 ${getParagraphGridClass()} lg:gap-12 ${getParagraphContainerClass()}`}>
                     {story.paragraphs.map((paragraph, index) => (
-                      <div key={index} className="flex gap-3 sm:gap-4 min-w-0">
-                        <span className="font-display text-lg italic text-[#a58a52]/60 select-none flex-shrink-0">
-                          {String(index + 1).padStart(2, "0")}.
-                        </span>
-                        <SplitText
-                          text={paragraph}
-                          className="text-[14px] sm:text-[15px] font-light leading-7 sm:leading-8 text-[#3c3c3c] md:text-base min-w-0"
-                          delay={20}
-                          duration={0.8}
-                          ease="power3.out"
-                          splitType="words"
-                          from={{ opacity: 0, y: 10 }}
-                          to={{ opacity: 1, y: 0 }}
-                          threshold={0.15}
-                          textAlign="left"
-                        />
-                      </div>
+                      <StoryParagraph
+                        key={`para-${storyResetKey}-${index}`}
+                        paragraph={paragraph}
+                        index={index}
+                        shouldAnimate={storyContentVisible}
+                        resetKey={storyResetKey}
+                      />
                     ))}
                   </div>
 
-                  <div className="mt-8 sm:mt-12 flex justify-center border-t border-[#141414]/8 pt-6 sm:pt-8">
+                  {/* Bouton fermer inférieur */}
+                  <div className="mt-8 sm:mt-12 mx-auto max-w-7xl px-4 sm:px-6 flex justify-center border-t border-[#141414]/8 pt-6 sm:pt-8">
                     <button
                       type="button"
                       onClick={handleCloseStory}
-                      className="rounded-full bg-[#141414] px-6 py-3 sm:px-8 sm:py-3.5 text-[10px] font-medium uppercase tracking-[0.2em] sm:tracking-[0.22em] text-white transition-colors hover:bg-[#a58a52] min-h-[44px] inline-flex items-center justify-center"
+                      className="rounded-full bg-[#141414] px-6 py-3 sm:px-8 sm:py-3.5 text-[10px] font-medium uppercase tracking-[0.2em] sm:tracking-[0.22em] text-white transition-all duration-500 hover:bg-[#a58a52] hover:-translate-y-1.5 hover:scale-[1.015] min-h-[44px] inline-flex items-center justify-center"
                     >
                       Réduire le récit ↑
                     </button>
@@ -427,7 +485,7 @@ export default function DestinationPage({ locale, data }) {
         </section>
       )}
 
-      {/* ---------- FEATURES LIST ---------- */}
+      {/* FEATURES LIST */}
       <section className="bg-white px-4 py-16 sm:px-6 sm:py-24 lg:py-28">
         <div className="mx-auto max-w-3xl">
           <div className="flex flex-col items-center text-center" data-reveal>
@@ -456,7 +514,7 @@ export default function DestinationPage({ locale, data }) {
         </div>
       </section>
 
-      {/* ---------- MOSAIC GALLERY (SCROLL STACK) ---------- */}
+      {/* MOSAIC GALLERY */}
       {data.mosaic && data.mosaic.length > 0 && (
         <section className="bg-[#f7f5f0] px-4 py-16 sm:px-6 sm:py-24 lg:py-28 overflow-hidden">
           <div className="mx-auto max-w-5xl">
@@ -480,19 +538,11 @@ export default function DestinationPage({ locale, data }) {
                       loading="lazy"
                       className={`pointer-events-none h-full w-full object-cover ${IMG_HOVER_ZOOM} group-hover:scale-105`}
                     />
-
-                    {/* Voile de lisibilité permanent, pour les badges */}
                     <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/65 via-black/0 to-black/15" />
-
-                    {/* Voile d'assombrissement au survol — opacité uniquement, aucun transform */}
                     <div className="pointer-events-none absolute inset-0 bg-black/20 opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
-
-                    {/* Badge numérique en verre dépoli — fixe, toujours lisible */}
                     <div className="pointer-events-none absolute left-4 top-4 sm:left-6 sm:top-6 inline-flex items-center gap-2 rounded-full border border-white/20 bg-black/30 px-3 py-1 sm:px-4 sm:py-1.5 text-[9px] sm:text-[10px] font-semibold uppercase tracking-[0.22em] text-white backdrop-blur-md">
                       {String(index + 1).padStart(2, "0")} / {labels.gallery}
                     </div>
-
-                    {/* Légende éditoriale — nom de la destination + compteur global */}
                     <div className="pointer-events-none absolute inset-x-4 bottom-4 sm:inset-x-6 sm:bottom-6 flex items-end justify-between gap-4">
                       <span className="font-display text-xl sm:text-2xl md:text-3xl leading-tight text-white">
                         {data.name}
@@ -509,7 +559,7 @@ export default function DestinationPage({ locale, data }) {
         </section>
       )}
 
-      {/* ---------- BANNER CTA ---------- */}
+      {/* BANNER CTA */}
       <section className="bg-white px-4 py-12 sm:px-6 sm:py-16 lg:py-20">
         <div className="relative mx-auto max-w-6xl overflow-hidden rounded-[1.75rem] sm:rounded-[2.5rem]">
           <img
@@ -530,7 +580,7 @@ export default function DestinationPage({ locale, data }) {
               type="button"
               onClick={openContact}
               data-reveal
-              className="mt-8 sm:mt-12 rounded-full bg-[#c5a880] px-7 py-3 sm:px-9 sm:py-3.5 text-[10px] sm:text-[11px] font-medium uppercase tracking-[0.2em] text-[#141414] transition-all duration-500 hover:bg-white min-h-[44px] inline-flex items-center justify-center"
+              className="mt-8 sm:mt-12 rounded-full bg-[#c5a880] px-7 py-3 sm:px-9 sm:py-3.5 text-[10px] sm:text-[11px] font-medium uppercase tracking-[0.2em] text-[#141414] transition-all duration-500 hover:bg-white hover:-translate-y-1.5 hover:scale-[1.015] min-h-[44px] inline-flex items-center justify-center"
             >
               {labels.contact}
             </button>
@@ -538,11 +588,11 @@ export default function DestinationPage({ locale, data }) {
         </div>
       </section>
 
-      {/* ---------- PREV / NEXT NAV ---------- */}
+      {/* PREV / NEXT NAV */}
       <nav className="grid gap-3 bg-white px-4 pb-6 sm:px-6 sm:pb-8 sm:grid-cols-2 sm:gap-4">
         <Link
           to={data.prev.to}
-          className="group flex flex-col items-center gap-2.5 sm:gap-3 rounded-[1.5rem] sm:rounded-[1.75rem] border border-[#141414]/8 px-4 py-10 sm:px-6 sm:py-14 text-center transition-colors duration-500 hover:bg-[#f7f5f0] min-w-0 w-full"
+          className="group flex flex-col items-center gap-2.5 sm:gap-3 rounded-[1.5rem] sm:rounded-[1.75rem] border border-[#141414]/8 px-4 py-10 sm:px-6 sm:py-14 text-center transition-all duration-500 hover:bg-[#f7f5f0] hover:-translate-y-1 hover:scale-[1.015] min-w-0 w-full"
         >
           <span className="eyebrow text-[9px] font-semibold uppercase tracking-[0.24em] text-[#a58a52]">
             {"← "}
@@ -554,7 +604,7 @@ export default function DestinationPage({ locale, data }) {
         </Link>
         <Link
           to={data.next.to}
-          className="group flex flex-col items-center gap-2.5 sm:gap-3 rounded-[1.5rem] sm:rounded-[1.75rem] border border-[#141414]/8 px-4 py-10 sm:px-6 sm:py-14 text-center transition-colors duration-500 hover:bg-[#f7f5f0] min-w-0 w-full"
+          className="group flex flex-col items-center gap-2.5 sm:gap-3 rounded-[1.5rem] sm:rounded-[1.75rem] border border-[#141414]/8 px-4 py-10 sm:px-6 sm:py-14 text-center transition-all duration-500 hover:bg-[#f7f5f0] hover:-translate-y-1 hover:scale-[1.015] min-w-0 w-full"
         >
           <span className="eyebrow text-[9px] font-semibold uppercase tracking-[0.24em] text-[#a58a52]">
             {labels.next}
