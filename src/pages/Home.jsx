@@ -25,6 +25,11 @@ const copy = {
       "Du 13 au 20 juillet 2027 · le plus grand village naturiste du monde · en partenariat avec Villamor Prime.",
     featured2Cta: "Découvrir le voyage",
     featured2Flyer: "/public_html/flyers/cap-dagde-2027-fr-recto.jpg",
+    villamorTag: "Projet en développement — Ouverture fin 2027",
+    villamorTitle: "Villamor Tambaba Resort",
+    villamorText:
+      "Le premier resort naturiste d’Amérique du Sud, en cours de développement aux portes de Tambaba, au Brésil. Luxe, liberté, nature et expériences exclusives — des appartements sont encore disponibles à la vente.",
+    villamorCta: "Découvrir le projet",
     bannerTitle: "Avant même que vous ne pensiez à le demander, tout est déjà prêt.",
     contact: "Nous contacter",
     cardTags: [
@@ -55,6 +60,11 @@ const copy = {
       "De 13 a 20 de julho de 2027 · a maior vila naturista do mundo · em parceria com Villamor Prime.",
     featured2Cta: "Descobrir a viagem",
     featured2Flyer: "/public_html/flyers/cap-dagde-2027-pt-recto.jpg",
+    villamorTag: "Projeto em desenvolvimento — Abertura no fim de 2027",
+    villamorTitle: "Villamor Tambaba Resort",
+    villamorText:
+      "O primeiro resort naturista da América do Sul, em desenvolvimento às portas de Tambaba, no Brasil. Luxo, liberdade, natureza e experiências exclusivas — ainda há apartamentos disponíveis para venda.",
+    villamorCta: "Descobrir o projeto",
     bannerTitle: "Antes mesmo de você pensar em pedir, tudo já está pronto.",
     contact: "Fale conosco",
     cardTags: [
@@ -85,6 +95,11 @@ const copy = {
       "July 13 to 20, 2027 · the world’s largest naturist village · in partnership with Villamor Prime.",
     featured2Cta: "Discover the trip",
     featured2Flyer: "/public_html/flyers/cap-dagde-2027-en-recto.jpg",
+    villamorTag: "Project under development — Opening late 2027",
+    villamorTitle: "Villamor Tambaba Resort",
+    villamorText:
+      "South America’s first naturist resort, under development at the gates of Tambaba, Brazil. Luxury, freedom, nature and exclusive experiences — apartments are still available for sale.",
+    villamorCta: "Discover the project",
     bannerTitle: "Before you even think to ask, everything is already done.",
     contact: "Contact us",
     cardTags: [
@@ -96,6 +111,10 @@ const copy = {
   },
 };
 const heroVideo = "/video%20page%20d'acceuil.mp4";
+const villamorBase = "/public_html/villamor-tambaba";
+const villamorMarquee = [1, 3, 5, 6, 7, 8, 12, 13, 14, 15].map(
+  (n) => `${villamorBase}/photo-${String(n).padStart(2, "0")}.jpg`,
+);
 const destinations = [
   {
     to: "/villamor-prime",
@@ -279,6 +298,56 @@ export default function Home({ locale }) {
               />
             </Link>
           </div>
+        </div>
+      </section>
+      <section className="bg-white py-24 sm:py-28">
+        <div className="mx-auto flex max-w-3xl flex-col items-center px-6 text-center">
+          <p data-reveal className="eyebrow text-[10px] text-[#a58a52]">
+            {text.villamorTag}
+          </p>
+          <div data-reveal className="mt-8 flex items-center justify-center gap-6 sm:gap-8">
+            <img
+              src={`${villamorBase}/logo-square.jpg`}
+              alt="Villamor Tambaba Resort"
+              className="h-14 w-14 object-contain sm:h-16 sm:w-16"
+            />
+            <img
+              src={`${villamorBase}/logo-dark.jpg`}
+              alt="Villamor Tambaba Resort"
+              className="h-14 w-14 rounded-sm object-cover sm:h-16 sm:w-16"
+            />
+          </div>
+          <h2
+            data-reveal
+            className="mt-7 font-display text-3xl leading-[1.18] text-[#141414] sm:text-4xl text-balance"
+          >
+            {text.villamorTitle}
+          </h2>
+          <p
+            data-reveal
+            className="mt-6 max-w-2xl text-[15px] font-light leading-8 text-[#3c3c3c] sm:text-base"
+          >
+            {text.villamorText}
+          </p>
+        </div>
+        <div data-reveal className="mt-14 overflow-hidden">
+          <div className="animate-marquee flex w-max gap-3 sm:gap-4">
+            {[...villamorMarquee, ...villamorMarquee].map((src, index) => (
+              <Link key={`${src}-${index}`} to="/villamor-tambaba-resort" className="group block">
+                <img
+                  src={src}
+                  alt="Villamor Tambaba Resort"
+                  loading="lazy"
+                  className="img-zoom h-[180px] w-auto object-cover sm:h-[240px]"
+                />
+              </Link>
+            ))}
+          </div>
+        </div>
+        <div data-reveal className="mt-12 flex justify-center px-6">
+          <Link to="/villamor-tambaba-resort" className="btn-filled">
+            {text.villamorCta}
+          </Link>
         </div>
       </section>
       <section className="relative overflow-hidden">
