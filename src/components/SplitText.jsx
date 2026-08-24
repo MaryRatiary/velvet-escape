@@ -34,12 +34,18 @@ const SplitText = ({
   }, [onLetterAnimationComplete]);
 
   useEffect(() => {
-    if (document.fonts.status === 'loaded') {
+    if (typeof document !== 'undefined' && document.fonts && document.fonts.status === 'loaded') {
       setFontsLoaded(true);
+    } else if (typeof document !== 'undefined' && document.fonts && document.fonts.ready) {
+      document.fonts.ready
+        .then(() => {
+          setFontsLoaded(true);
+        })
+        .catch(() => {
+          setFontsLoaded(true);
+        });
     } else {
-      document.fonts.ready.then(() => {
-        setFontsLoaded(true);
-      });
+      setFontsLoaded(true);
     }
   }, []);
 
