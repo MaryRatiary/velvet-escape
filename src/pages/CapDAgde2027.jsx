@@ -29,6 +29,7 @@ const copy = {
     subtitle: "Voyage différent. Vivez l’extraordinaire.",
     lead: "Cap d’Agde est un célèbre complexe touristique situé dans le sud de la France, sur la côte de la mer Méditerranée. Surnommée la « perle noire de la Méditerranée » pour ses plages de sable volcanique sombre et ses falaises, la région est reconnue mondialement pour ses infrastructures de loisirs exceptionnelles et sa vaste zone dédiée au nudisme et à la liberté.",
     expectTitle: "Ce qui vous attend",
+    expectSub: "Une expérience inédite alliant naturisme, élégance et fête internationale",
     expect: [
       { t: "Le village naturiste", d: "Le plus grand et le plus célèbre du monde !" },
       { t: "Fêtes & événements exclusifs", d: "Ambiances uniques et libertines." },
@@ -59,6 +60,7 @@ const copy = {
     subtitle: "Viaje diferente. Viva o extraordinário.",
     lead: "Cap d’Agde é um famoso complexo turístico situado no sul da França, na costa do mar Mediterrâneo. Apelidado de “pérola negra do Mediterrâneo” pelas suas praias de areia vulcânica escura e falésias, a região destaca-se mundialmente pela sua infraestrutura de lazer e pela sua enorme área dedicada ao nudismo e à liberdade.",
     expectTitle: "O que te espera",
+    expectSub: "Uma experiência inédita unindo naturismo, elegância e festa internacional",
     expect: [
       { t: "A vila naturista", d: "A maior e mais famosa do mundo!" },
       { t: "Festas e eventos exclusivos", d: "Ambientes únicos e libertinos." },
@@ -89,6 +91,7 @@ const copy = {
     subtitle: "A different trip. Live the extraordinary.",
     lead: "Cap d’Agde is a famous tourist resort located in the South of France, on the coast of the Mediterranean Sea. Nicknamed the “black pearl of the Mediterranean” for its dark volcanic sandy beaches and cliffs, the region is renowned worldwide for its outstanding leisure infrastructure and its huge area dedicated to nudism and freedom.",
     expectTitle: "What to expect",
+    expectSub: "An unprecedented experience combining naturism, elegance and international celebration",
     expect: [
       { t: "The naturist village", d: "The most famous and largest in the world!" },
       { t: "Exclusive parties & events", d: "Unique and libertine atmospheres." },
@@ -117,202 +120,334 @@ const copy = {
 export default function CapDAgde2027({ locale }) {
   const text = copy[locale] || copy.fr;
   const flyer = flyers[locale] || flyers.fr;
+  const revealRef = useReveal();
+
   return (
-    <main ref={useReveal()} className="text-[#141414]">
-      <section className="relative h-[100dvh] min-h-[560px] overflow-hidden bg-[#0c1f1e]">
+    <main ref={revealRef} className="bg-[#faf8f5] text-[#141414]">
+      {/* =========================================================================
+          HERO SECTION (Aligned with Home.jsx & NextTrip.jsx Hero Layout)
+         ========================================================================= */}
+      <section className="relative h-[100dvh] min-h-[640px] w-full overflow-hidden bg-[#0c1f1e]">
+        {/* Background Cover Image */}
         <img
           src={heroImg}
           alt={text.title}
-          className="animate-hero-zoom absolute inset-0 h-full w-full object-cover"
+          className="animate-hero-zoom absolute inset-0 h-full w-full object-cover filter brightness-[0.72] scale-105"
         />
-        <div className="pointer-events-none absolute inset-0 bg-black/45" />
-        <div className="relative flex h-full flex-col items-center justify-center px-6 text-center">
-          <span className="animate-appeared eyebrow text-[10px] text-white/85 sm:text-[11px]">
-            {text.tag}
-          </span>
-          <span className="animate-appeared a-delay-1 my-6 rule-bronze w-16" />
-          <h1 className="animate-appeared a-delay-1 max-w-4xl font-display text-4xl leading-[1.08] text-white sm:text-6xl lg:text-7xl text-balance">
+
+        {/* Ambient Dark & Gradient Overlays */}
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/70 via-black/35 to-[#0c1f1e] z-10" />
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_0%,rgba(12,31,30,0.55)_100%)] z-10" />
+
+        {/* Hero Left-aligned Content Container */}
+        <div className="relative z-20 flex h-full flex-col items-start justify-center px-8 sm:px-14 lg:px-20 xl:px-24 text-left max-w-[1600px] mx-auto w-full pt-28 pb-20">
+          {/* Eyebrow Badge */}
+          <p className="animate-appeared eyebrow text-[10px] sm:text-[11px] tracking-[0.32em] text-[#c5a059] uppercase font-medium">
+            Velvet Escapes <span className="mx-2 opacity-60">•</span> {text.tag}
+          </p>
+
+          {/* Title */}
+          <h1 className="animate-appeared a-delay-1 mt-6 max-w-4xl font-display text-3xl sm:text-5xl lg:text-6xl leading-[1.15] text-white tracking-tight text-balance">
             {text.title}
           </h1>
-          <p className="animate-appeared a-delay-2 mt-6 label-caps text-white/85">
-            {text.dates}
-            {" · Velvet Escapes × Villamor Prime"}
+
+          {/* Gold Gradient Line */}
+          <div className="animate-appeared a-delay-2 my-5 h-[1px] w-24 bg-gradient-to-r from-[#c5a059] via-[#a58a52] to-transparent" />
+
+          {/* Dates & Location Subtitle */}
+          <p className="animate-appeared a-delay-2 text-xs sm:text-sm uppercase tracking-[0.28em] text-white/85 font-light mb-6">
+            {text.dates} <span className="text-[#c5a059] mx-1.5">•</span> Velvet Escapes × Villamor Prime
           </p>
-          <button
-            type="button"
-            onClick={openContact}
-            className="animate-appeared a-delay-3 btn-outline-light mt-11"
-          >
-            {text.cta}
-          </button>
-          <p className="animate-appeared a-delay-4 eyebrow mt-10 text-[9px] text-white/75">
-            {text.tagline}
-          </p>
+
+          {/* Action CTAs */}
+          <div className="animate-appeared a-delay-3 flex flex-wrap items-center justify-start gap-4">
+            <button
+              type="button"
+              onClick={openContact}
+              className="btn-gold rounded-lg h-12 px-7 text-[11px] font-medium tracking-[0.2em] uppercase inline-flex items-center justify-center gap-2 shadow-[0_10px_30px_-5px_rgba(197,160,89,0.35)] hover:scale-105 transition-all"
+            >
+              <span>{text.cta}</span>
+              <span className="text-xs">✦</span>
+            </button>
+            <Link
+              to="/cap-dagde"
+              className="btn-outline-light rounded-lg h-12 px-7 text-[10px] font-medium tracking-[0.2em] uppercase inline-flex items-center justify-center hover:scale-105 transition-all"
+            >
+              {text.discover}
+            </Link>
+          </div>
+        </div>
+
+        {/* Scroll Down Indicator */}
+        <div className="animate-appeared a-delay-4 absolute inset-x-0 bottom-6 z-20 flex justify-center">
+          <svg width="18" height="26" viewBox="0 0 18 26" fill="none" className="animate-bounce text-[#c5a059]">
+            <path d="M2 16l7 7 7-7M9 22V1" stroke="currentColor" strokeWidth="1.5" />
+          </svg>
         </div>
       </section>
 
-      <section className="bg-white px-6 py-24 sm:py-32">
-        <div className="mx-auto flex max-w-3xl flex-col items-center text-center">
+      {/* =========================================================================
+          EDITORIAL INTRO SECTION
+         ========================================================================= */}
+      <section className="bg-[#f7f5f0] border-b border-[#e8e5de] px-8 sm:px-14 lg:px-20 xl:px-24 py-20 sm:py-28">
+        <div className="mx-auto flex max-w-4xl flex-col items-center text-center">
+          <span data-reveal className="eyebrow text-[10px] text-[#c5a059] uppercase tracking-[0.25em] font-medium">
+            Velvet Escapes × Cap d'Agde 2027
+          </span>
+
           <h2
             data-reveal
-            className="font-display text-3xl leading-[1.2] text-[#141414] sm:text-4xl text-balance"
+            className="mt-4 font-display text-3xl leading-[1.2] text-[#141414] sm:text-4xl lg:text-5xl font-light text-balance"
           >
             {text.subtitle}
           </h2>
-          <p data-reveal className="mt-8 text-base font-light leading-8 text-[#3c3c3c] sm:text-lg">
+
+          <div data-reveal className="my-6 h-[1px] w-20 bg-gradient-to-r from-transparent via-[#c5a059] to-transparent" />
+
+          <p data-reveal className="text-base font-light leading-8 text-[#3c3c3c] sm:text-lg max-w-3xl">
             {text.lead}
           </p>
         </div>
       </section>
 
-      <section className="bg-[#f7f5f0] px-6 py-24 sm:py-28">
-        <div className="mx-auto max-w-6xl">
+      {/* =========================================================================
+          WHAT TO EXPECT (Program Highlights Cards)
+         ========================================================================= */}
+      <section className="bg-white px-8 sm:px-14 lg:px-20 xl:px-24 py-20 sm:py-28">
+        <div className="mx-auto max-w-[1600px]">
           <div className="flex flex-col items-center text-center" data-reveal>
-            <p className="eyebrow text-[10px] text-[#a58a52]">{text.expectTitle}</p>
+            <span className="eyebrow text-[10px] text-[#c5a059] uppercase tracking-[0.25em] font-medium">
+              {text.expectTitle}
+            </span>
+            <h2 className="mt-2 font-display text-3xl sm:text-4xl text-[#141414] font-light">
+              {text.expectSub}
+            </h2>
+            <div className="mt-4 h-[1px] w-16 bg-[#c5a059]" />
           </div>
-          <div className="mt-12 grid gap-10 sm:grid-cols-2 lg:grid-cols-5 lg:gap-8">
+
+          <div className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-5">
             {text.expect.map((item, index) => (
               <article
                 key={item.t}
                 data-reveal
-                className="flex flex-col items-center text-center lg:items-start lg:text-left"
+                className="group relative flex flex-col justify-between rounded-2xl border border-[#e4e0d7] bg-[#fcfbf9] p-7 shadow-xs transition-all duration-500 hover:-translate-y-1.5 hover:border-[#c5a059] hover:bg-white hover:shadow-[0_20px_50px_rgba(197,160,89,0.15)]"
               >
-                <span className="font-display text-[13px] tracking-[0.3em] text-[#a58a52]">
-                  {String(index + 1).padStart(2, "0")}
-                </span>
-                <h3 className="mt-4 font-display text-xl leading-snug text-[#141414] sm:text-[22px]">
-                  {item.t}
-                </h3>
-                <p className="mt-3 text-[15px] font-light leading-7 text-[#3c3c3c]">{item.d}</p>
+                <div>
+                  <div className="flex items-center justify-between">
+                    <span className="font-display text-2xl font-light text-[#c5a059]">
+                      {String(index + 1).padStart(2, "0")}
+                    </span>
+                    <span className="text-[10px] text-[#c5a059]">✦</span>
+                  </div>
+                  <h3 className="mt-5 font-display text-xl leading-snug text-[#141414] font-light transition-colors group-hover:text-[#c5a059]">
+                    {item.t}
+                  </h3>
+                  <p className="mt-3 text-xs font-light leading-relaxed text-[#5c5c5c]">
+                    {item.d}
+                  </p>
+                </div>
               </article>
             ))}
           </div>
         </div>
       </section>
 
-      <section className="bg-[#0c1f1e] px-6 py-24 text-white sm:py-28">
-        <div className="mx-auto max-w-4xl text-center">
-          <p data-reveal className="eyebrow text-[10px] text-[#a58a52]">
+      {/* =========================================================================
+          PARTNER SECTION (Velvet Escapes × Villamor Prime)
+         ========================================================================= */}
+      <section className="bg-[#0c1f1e] px-8 sm:px-14 lg:px-20 xl:px-24 py-24 text-white relative overflow-hidden border-t border-[#c5a059]/30">
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_0%,rgba(197,160,89,0.12)_100%)] z-10" />
+
+        <div className="relative z-20 mx-auto max-w-4xl text-center">
+          <p data-reveal className="eyebrow text-[10px] text-[#c5a059] tracking-[0.3em] uppercase font-medium">
             {text.partnerTag}
           </p>
+
           <div
             data-reveal
             className="mt-10 flex flex-col items-center justify-center gap-6 sm:flex-row sm:gap-10"
           >
             <div className="text-center">
-              <p className="font-display text-[26px] uppercase leading-none tracking-[0.38em]">
+              <p className="font-display text-3xl uppercase leading-none tracking-[0.3em] text-white">
                 Velvet
               </p>
-              <p className="eyebrow mt-2 text-[9px] text-white/70">Escapes</p>
+              <p className="eyebrow mt-2 text-[10px] text-[#c5a059] tracking-[0.25em]">ESCAPES</p>
             </div>
-            <span className="font-display text-3xl text-[#a58a52]">&amp;</span>
+
+            <span className="font-display text-3xl text-[#c5a059]">×</span>
+
             <div className="text-center">
-              <p className="font-display text-[26px] italic leading-none tracking-[0.08em]">
+              <p className="font-display text-3xl italic leading-none tracking-[0.08em] text-white">
                 Villamor
               </p>
-              <p className="eyebrow mt-2 text-[9px] text-white/70">Prime</p>
+              <p className="eyebrow mt-2 text-[10px] text-[#c5a059] tracking-[0.25em]">PRIME</p>
             </div>
           </div>
+
+          <div data-reveal className="my-8 mx-auto h-[1px] w-20 bg-gradient-to-r from-transparent via-[#c5a059] to-transparent" />
+
           <p
             data-reveal
-            className="mx-auto mt-10 max-w-2xl text-[15px] font-light leading-8 text-white/70"
+            className="mx-auto mt-4 max-w-2xl text-base font-light leading-8 text-white/85 sm:text-lg"
           >
             {text.partnerText}
           </p>
-          <p data-reveal className="label-caps mt-8 text-white/60">
-            {text.partnerCountries.join("  ·  ")}
-          </p>
+
+          <div data-reveal className="mt-8 flex items-center justify-center gap-3">
+            {text.partnerCountries.map((country, idx) => (
+              <span
+                key={idx}
+                className="rounded-full border border-[#c5a059]/40 bg-white/5 px-4 py-1.5 text-[10px] font-medium tracking-[0.22em] uppercase text-[#c5a059] backdrop-blur-md"
+              >
+                ✦ {country}
+              </span>
+            ))}
+          </div>
         </div>
       </section>
 
-      <section className="bg-white px-6 py-24 sm:py-28">
-        <div className="mx-auto max-w-5xl">
+      {/* =========================================================================
+          FLYER SECTION (Flyer du voyage)
+         ========================================================================= */}
+      <section className="bg-[#f7f5f0] border-y border-[#e8e5de] px-8 sm:px-14 lg:px-20 xl:px-24 py-24">
+        <div className="mx-auto max-w-[1600px]">
           <div className="flex flex-col items-center text-center" data-reveal>
-            <p className="eyebrow text-[10px] text-[#a58a52]">{text.flyerTag}</p>
+            <span className="eyebrow text-[10px] text-[#c5a059] uppercase tracking-[0.25em] font-medium">
+              {text.flyerTag}
+            </span>
+            <h2 className="mt-2 font-display text-3xl sm:text-4xl text-[#141414] font-light">
+              Cap d'Agde 2027 Edition
+            </h2>
+            <div className="mt-4 h-[1px] w-16 bg-[#c5a059]" />
           </div>
-          <div className="mt-12 grid gap-8 md:grid-cols-2">
-            <img
+
+          <div className="mt-14 grid gap-8 md:grid-cols-2">
+            <div
               data-reveal
-              src={flyer.recto}
-              alt={text.flyerAlt}
-              loading="lazy"
-              className="h-auto w-full rounded-sm shadow-[0_24px_60px_-30px_rgba(0,0,0,0.5)]"
-            />
-            <img
+              className="group overflow-hidden rounded-2xl border border-[#e4e0d7] bg-white p-3 shadow-xl transition-all duration-500 hover:border-[#c5a059]"
+            >
+              <img
+                src={flyer.recto}
+                alt={text.flyerAlt}
+                loading="lazy"
+                className="h-auto w-full rounded-xl transition-transform duration-700 group-hover:scale-[1.02]"
+              />
+            </div>
+
+            <div
               data-reveal
-              src={flyer.verso}
-              alt={text.flyerAlt}
-              loading="lazy"
-              className="h-auto w-full rounded-sm shadow-[0_24px_60px_-30px_rgba(0,0,0,0.5)]"
-            />
+              className="group overflow-hidden rounded-2xl border border-[#e4e0d7] bg-white p-3 shadow-xl transition-all duration-500 hover:border-[#c5a059]"
+            >
+              <img
+                src={flyer.verso}
+                alt={text.flyerAlt}
+                loading="lazy"
+                className="h-auto w-full rounded-xl transition-transform duration-700 group-hover:scale-[1.02]"
+              />
+            </div>
           </div>
         </div>
       </section>
 
-      <section className="bg-[#f7f5f0] px-6 py-24 sm:py-28">
-        <div className="mx-auto max-w-3xl text-center">
-          <p data-reveal className="eyebrow text-[10px] text-[#a58a52]">
+      {/* =========================================================================
+          RESERVATIONS & INFORMATIONS SECTION
+         ========================================================================= */}
+      <section className="bg-white px-8 sm:px-14 lg:px-20 xl:px-24 py-24">
+        <div className="mx-auto max-w-4xl text-center">
+          <span data-reveal className="eyebrow text-[10px] text-[#c5a059] uppercase tracking-[0.25em] font-medium">
             {text.infoTitle}
-          </p>
-          <p data-reveal className="mt-8 text-base font-light leading-8 text-[#3c3c3c] sm:text-lg">
+          </span>
+
+          <p data-reveal className="mt-6 text-base font-light leading-8 text-[#3c3c3c] sm:text-lg max-w-2xl mx-auto">
             {text.infoText}
           </p>
-          <ul
-            data-reveal
-            className="mt-10 space-y-3 font-display text-lg text-[#141414] sm:text-xl"
-          >
-            <li>
-              <a
-                href={`https://wa.me/${TRIP_PHONE}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="transition hover:text-[#a58a52]"
-              >
-                {TRIP_PHONE_DISPLAY}
-              </a>
-            </li>
-            <li>
-              <a href={`mailto:${CONTACT_EMAIL}`} className="transition hover:text-[#a58a52]">
-                {CONTACT_EMAIL}
-              </a>
-            </li>
-            <li>
-              <a
-                href={`https://www.instagram.com/${INSTAGRAM}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="transition hover:text-[#a58a52]"
-              >
-                @{INSTAGRAM}
-              </a>
-            </li>
-          </ul>
-          <p data-reveal className="mt-6 text-[13px] font-light text-[#3c3c3c]">
+
+          <div data-reveal className="mt-10 grid gap-4 sm:grid-cols-3 max-w-3xl mx-auto">
+            <a
+              href={`https://wa.me/${TRIP_PHONE}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex flex-col items-center justify-center p-6 rounded-xl border border-[#e4e0d7] bg-[#fcfbf9] hover:border-[#c5a059] hover:bg-white hover:shadow-lg transition-all"
+            >
+              <span className="text-[#c5a059] text-sm mb-2">✦ WhatsApp</span>
+              <span className="font-display text-sm text-[#141414]">{TRIP_PHONE_DISPLAY}</span>
+            </a>
+
+            <a
+              href={`mailto:${CONTACT_EMAIL}`}
+              className="flex flex-col items-center justify-center p-6 rounded-xl border border-[#e4e0d7] bg-[#fcfbf9] hover:border-[#c5a059] hover:bg-white hover:shadow-lg transition-all"
+            >
+              <span className="text-[#c5a059] text-sm mb-2">✦ E-mail</span>
+              <span className="font-display text-xs sm:text-sm text-[#141414] truncate max-w-full">{CONTACT_EMAIL}</span>
+            </a>
+
+            <a
+              href={`https://www.instagram.com/${INSTAGRAM}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex flex-col items-center justify-center p-6 rounded-xl border border-[#e4e0d7] bg-[#fcfbf9] hover:border-[#c5a059] hover:bg-white hover:shadow-lg transition-all"
+            >
+              <span className="text-[#c5a059] text-sm mb-2">✦ Instagram</span>
+              <span className="font-display text-sm text-[#141414]">@{INSTAGRAM}</span>
+            </a>
+          </div>
+
+          <p data-reveal className="mt-6 text-[12px] font-light text-[#5c5c5c]">
             {text.languages}
           </p>
+
           <div
             data-reveal
-            className="mt-10 flex flex-col items-center gap-4 sm:flex-row sm:justify-center"
+            className="mt-10 flex flex-wrap items-center justify-center gap-4"
           >
-            <button type="button" onClick={openContact} className="btn-filled">
-              {text.cta}
+            <button
+              type="button"
+              onClick={openContact}
+              className="btn-gold rounded-lg h-12 px-8 text-[11px] font-medium tracking-[0.2em] uppercase inline-flex items-center justify-center gap-2 shadow-[0_10px_30px_-5px_rgba(197,160,89,0.35)] hover:scale-105 transition-all"
+            >
+              <span>{text.cta}</span>
+              <span className="text-xs">✦</span>
             </button>
-            <Link to="/cap-dagde" className="btn-outline">
+            <Link
+              to="/cap-dagde"
+              className="btn-outline rounded-lg h-12 px-7 text-[10px] font-medium tracking-[0.2em] uppercase inline-flex items-center justify-center hover:scale-105 transition-all"
+            >
               {text.discover}
             </Link>
           </div>
         </div>
       </section>
 
-      <section className="border-t hairline px-6 py-20 text-center">
-        <div className="mx-auto flex max-w-2xl flex-col items-center" data-reveal>
-          <p className="font-display text-2xl italic leading-snug text-[#141414] sm:text-3xl text-balance">
-            {text.stats}
-          </p>
-          <Link to="/" className="btn-outline mt-10">
-            {text.back}
+      {/* =========================================================================
+          FINAL NAVIGATION & FOOTER CTA
+         ========================================================================= */}
+      <section className="bg-[#f7f5f0] border-t border-[#e8e5de] px-8 sm:px-14 lg:px-20 xl:px-24 py-16">
+        <nav className="mx-auto max-w-[1600px] grid gap-6 sm:grid-cols-2">
+          <Link
+            to="/cap-dagde"
+            className="group flex flex-col items-center justify-center text-center rounded-2xl border border-[#e4e0d7] bg-[#fcfbf9] p-8 shadow-xs transition-all duration-500 hover:border-[#c5a059] hover:bg-white hover:shadow-xl hover:-translate-y-1"
+          >
+            <span className="eyebrow text-[9.5px] font-semibold uppercase tracking-[0.26em] text-[#c5a059] flex items-center justify-center gap-2">
+              <span>←</span>
+              <span>Destination Cap d'Agde</span>
+            </span>
+            <span className="mt-4 font-display text-2xl sm:text-3xl text-[#141414] font-light transition-colors group-hover:text-[#c5a059]">
+              Cap d'Agde
+            </span>
           </Link>
-        </div>
+          <Link
+            to="/"
+            className="group flex flex-col items-center justify-center text-center rounded-2xl border border-[#e4e0d7] bg-[#fcfbf9] p-8 shadow-xs transition-all duration-500 hover:border-[#c5a059] hover:bg-white hover:shadow-xl hover:-translate-y-1"
+          >
+            <span className="eyebrow text-[9.5px] font-semibold uppercase tracking-[0.26em] text-[#c5a059] flex items-center justify-center gap-2">
+              <span>Velvet Escapes</span>
+              <span>→</span>
+            </span>
+            <span className="mt-4 font-display text-2xl sm:text-3xl text-[#141414] font-light transition-colors group-hover:text-[#c5a059]">
+              {text.back}
+            </span>
+          </Link>
+        </nav>
       </section>
     </main>
   );

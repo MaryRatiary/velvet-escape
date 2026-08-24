@@ -2,6 +2,8 @@ import DestinationPage from "../components/DestinationPage";
 
 const data = {
   name: "Cap d’Agde",
+  heroLayout: "split", // <--- Active le mode côte à côte
+  heroTag: "France · Méditerranée",
   heroVideo: "/public_html/cap.mp4",
   heroImg: "/public_html/cap1.jpg",
   heroAlt: "Resort Cap d'Agde",
@@ -170,6 +172,7 @@ const data = {
     label: "Villamor Prime",
   },
 };
+
 export default function CapDAgde({ locale }) {
   return <DestinationPage locale={locale} data={data} />;
 }

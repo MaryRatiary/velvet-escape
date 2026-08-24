@@ -2,6 +2,7 @@ import DestinationPage from "../components/DestinationPage";
 
 const data = {
   name: "Villamor Prime",
+  heroTag: "Nordeste · Brésil",
   heroImg: "/public_html/villamore%201.JPG",
   heroAlt: "Suite Villamor Prime",
   bannerImg: "/public_html/villamore3.jpg",

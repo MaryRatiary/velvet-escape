@@ -3,6 +3,7 @@ import { Link, Route, Routes, useLocation } from "react-router-dom";
 import { openContact } from "./lib/contact";
 import Home from "./pages/Home";
 import VillamorPrime from "./pages/VillamorPrime";
+import VillamorTambaba from "./pages/VillamorTambaba";
 import AlterDoChao from "./pages/AlterDoChao";
 import BalnearioCamboriu from "./pages/BalnearioCamboriu";
 import CapDAgde from "./pages/CapDAgde";
@@ -119,6 +120,7 @@ export default function App() {
 
   const transparentHeaderPage = ![
     "/villamor-prime",
+    "/villamor-tambaba-resort",
     "/alter-do-chao",
     "/balneario-camboriu",
     "/cap-dagde",
@@ -180,6 +182,10 @@ export default function App() {
     {
       to: "/villamor-prime",
       label: "Villamor Prime",
+    },
+    {
+      to: "/villamor-tambaba-resort",
+      label: "Villamor Tambaba Resort",
     },
     {
       to: "/alter-do-chao",
@@ -540,6 +546,7 @@ export default function App() {
       <Routes>
         <Route path="/" element={<Home locale={locale} />} />
         <Route path="/villamor-prime" element={<VillamorPrime locale={locale} />} />
+        <Route path="/villamor-tambaba-resort" element={<VillamorTambaba locale={locale} />} />
         <Route path="/alter-do-chao" element={<AlterDoChao locale={locale} />} />
         <Route path="/balneario-camboriu" element={<BalnearioCamboriu locale={locale} />} />
         <Route path="/cap-dagde" element={<CapDAgde locale={locale} />} />

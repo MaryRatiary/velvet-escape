@@ -26,6 +26,11 @@ const copy = {
       "Du 13 au 20 juillet 2027 · le plus grand village naturiste du monde · en partenariat avec Villamor Prime.",
     featured2Cta: "Découvrir le voyage",
     featured2Flyer: "/public_html/flyers/cap-dagde-2027-fr-recto.jpg",
+    villamorTag: "Projet en développement — Ouverture fin 2027",
+    villamorTitle: "Villamor Tambaba Resort",
+    villamorText:
+      "Le premier resort naturiste d’Amérique du Sud, en cours de développement aux portes de Tambaba, au Brésil. Luxe, liberté, nature et expériences exclusives — des appartements sont encore disponibles à la vente.",
+    villamorCta: "Découvrir le projet",
     bannerTitle: "Avant même que vous ne pensiez à le demander, tout est déjà prêt.",
     contact: "Nous contacter",
     cardTags: [
@@ -88,6 +93,11 @@ const copy = {
       "De 13 a 20 de julho de 2027 · a maior vila naturista do mundo · em parceria com Villamor Prime.",
     featured2Cta: "Descobrir a viagem",
     featured2Flyer: "/public_html/flyers/cap-dagde-2027-pt-recto.jpg",
+    villamorTag: "Projeto em desenvolvimento — Abertura no fim de 2027",
+    villamorTitle: "Villamor Tambaba Resort",
+    villamorText:
+      "O primeiro resort naturista da América do Sul, em desenvolvimento às portas de Tambaba, no Brasil. Luxo, liberdade, natureza e experiências exclusivas — ainda há apartamentos disponíveis para venda.",
+    villamorCta: "Descobrir o projeto",
     bannerTitle: "Antes mesmo de você pensar em pedir, tudo já está pronto.",
     contact: "Fale conosco",
     cardTags: [
@@ -149,6 +159,11 @@ const copy = {
       "July 13 to 20, 2027 · the world’s largest naturist village · in partnership with Villamor Prime.",
     featured2Cta: "Discover the trip",
     featured2Flyer: "/public_html/flyers/cap-dagde-2027-en-recto.jpg",
+    villamorTag: "Project under development — Opening late 2027",
+    villamorTitle: "Villamor Tambaba Resort",
+    villamorText:
+      "South America’s first naturist resort, under development at the gates of Tambaba, Brazil. Luxury, freedom, nature and exclusive experiences — apartments are still available for sale.",
+    villamorCta: "Discover the project",
     bannerTitle: "Before you even think to ask, everything is already done.",
     contact: "Contact us",
     cardTags: [
@@ -190,7 +205,6 @@ const copy = {
     ],
   },
 };
-
 const heroSlides = [
   {
     src: "/public_html/balneario-skyline.jpg",
@@ -237,9 +251,13 @@ const heroSlides = [
     src: "/public_html/villamore3.jpg",
     alt: "Panorama Balneário Camboriú",
   },
-
 ];
 
+const heroVideo = "/video%20page%20d'acceuil.mp4";
+const villamorBase = "/public_html/villamor-tambaba";
+const villamorMarquee = [1, 3, 5, 6, 7, 8, 12, 13, 14, 15].map(
+  (n) => `${villamorBase}/photo-${String(n).padStart(2, "0")}.jpg`,
+);
 const destinations = [
   {
     to: "/villamor-prime",
@@ -410,16 +428,16 @@ export default function Home({ locale }) {
       {/* =========================================================================
           EDITORIAL INTRO SECTION (Inspired by Business/Real Estate Reference 3)
          ========================================================================= */}
-      <section id="presentation" className="relative bg-white px-8 sm:px-14 lg:px-20 xl:px-24 py-28 sm:py-36 scroll-mt-20">
+      <section id="presentation" className="relative bg-white px-6 sm:px-14 lg:px-20 xl:px-24 py-20 sm:py-36 scroll-mt-20">
         <div className="mx-auto max-w-[1600px]">
-          <div className="grid items-center gap-16 lg:grid-cols-12">
+          <div className="grid items-center gap-12 lg:gap-16 lg:grid-cols-12">
             {/* Left Content Showcase */}
             <div className="lg:col-span-7 flex flex-col items-start" data-reveal>
-              <div className="flex items-center gap-3">
-                <span className="font-display text-xs tracking-[0.3em] text-[#a58a52] uppercase">
+              <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+                <span className="font-display text-[11px] sm:text-xs tracking-[0.25em] sm:tracking-[0.3em] text-[#a58a52] uppercase">
                   Velvet Escapes
                 </span>
-                <span className="h-px w-8 bg-[#a58a52]" />
+                <span className="h-px w-6 sm:w-8 bg-[#a58a52]" />
                 <p className="eyebrow text-[10px] text-[#3c3c3c]">
                   {text.introTag}
                 </p>
@@ -429,24 +447,24 @@ export default function Home({ locale }) {
                 {text.introTitle}
               </h2>
 
-              <p className="mt-8 text-base font-light leading-8 text-[#3c3c3c] sm:text-lg">
+              <p className="mt-6 sm:mt-8 text-base font-light leading-8 text-[#3c3c3c] sm:text-lg">
                 {text.introText}
               </p>
 
-              <div className="mt-10 flex items-center gap-8 border-t border-[#e8e5de] pt-8 w-full">
+              <div className="mt-8 sm:mt-10 grid grid-cols-3 gap-2 sm:flex sm:items-center sm:gap-8 border-t border-[#e8e5de] pt-8 w-full">
                 <div>
-                  <span className="font-display text-2xl text-[#0c1f1e]">02</span>
-                  <span className="block eyebrow text-[9px] text-[#a58a52] mt-1">Continents</span>
+                  <span className="font-display text-xl sm:text-2xl text-[#0c1f1e]">02</span>
+                  <span className="block eyebrow text-[8.5px] sm:text-[9px] tracking-[0.15em] sm:tracking-[0.25em] text-[#a58a52] mt-1 truncate">Continents</span>
                 </div>
-                <div className="h-8 w-px bg-[#e8e5de]" />
-                <div>
-                  <span className="font-display text-2xl text-[#0c1f1e]">04</span>
-                  <span className="block eyebrow text-[9px] text-[#a58a52] mt-1">Destinations</span>
+                <div className="hidden sm:block h-8 w-px bg-[#e8e5de]" />
+                <div className="border-l sm:border-l-0 border-[#e8e5de] pl-2 sm:pl-0">
+                  <span className="font-display text-xl sm:text-2xl text-[#0c1f1e]">04</span>
+                  <span className="block eyebrow text-[8.5px] sm:text-[9px] tracking-[0.15em] sm:tracking-[0.25em] text-[#a58a52] mt-1 truncate">Destinations</span>
                 </div>
-                <div className="h-8 w-px bg-[#e8e5de]" />
-                <div>
-                  <span className="font-display text-2xl text-[#0c1f1e]">VIP</span>
-                  <span className="block eyebrow text-[9px] text-[#a58a52] mt-1">Expériences</span>
+                <div className="hidden sm:block h-8 w-px bg-[#e8e5de]" />
+                <div className="border-l sm:border-l-0 border-[#e8e5de] pl-2 sm:pl-0">
+                  <span className="font-display text-xl sm:text-2xl text-[#0c1f1e]">VIP</span>
+                  <span className="block eyebrow text-[8.5px] sm:text-[9px] tracking-[0.15em] sm:tracking-[0.25em] text-[#a58a52] mt-1 truncate">Expériences</span>
                 </div>
               </div>
             </div>
@@ -1004,6 +1022,128 @@ export default function Home({ locale }) {
               </div>
             ))}
           </div>
+        </div>
+      </section>
+
+      {/* =========================================================================
+          VILLAMOR TAMBABA RESORT (Luxury Dark Showcase & Interactive Card Marquee)
+         ========================================================================= */}
+      <section className="relative overflow-hidden bg-[#0c1f1e] py-28 sm:py-36 text-white border-t border-b border-[#c5a059]/25">
+        {/* Subtle Luxury Glow Accents */}
+        <div className="pointer-events-none absolute -left-28 top-1/2 -translate-y-1/2 h-[420px] w-[420px] rounded-full bg-[#c5a059]/10 blur-[100px]" />
+        <div className="pointer-events-none absolute -right-28 top-1/2 -translate-y-1/2 h-[420px] w-[420px] rounded-full bg-[#c5a059]/10 blur-[100px]" />
+
+        <div className="relative z-10 mx-auto flex max-w-4xl flex-col items-center px-6 text-center">
+          {/* Eyebrow Gold Badge */}
+          <span
+            data-reveal
+            className="eyebrow text-[10px] sm:text-[11px] tracking-[0.28em] text-[#c5a059] uppercase font-medium bg-[#c5a059]/10 px-5 py-2 rounded-full border border-[#c5a059]/30 shadow-lg"
+          >
+            {text.villamorTag}
+          </span>
+
+          {/* Glassmorphic Logo Container */}
+          <div data-reveal className="mt-8 flex items-center justify-center gap-6 sm:gap-8">
+            <div className="p-2.5 rounded-2xl bg-white/10 backdrop-blur-md border border-white/20 shadow-xl transition-all duration-500 hover:border-[#c5a059]/60 hover:scale-105">
+              <img
+                src={`${villamorBase}/logo-square.jpg`}
+                alt="Villamor Tambaba Resort"
+                className="h-12 w-12 sm:h-14 sm:w-14 object-contain rounded-xl"
+              />
+            </div>
+            <div className="p-2.5 rounded-2xl bg-white/10 backdrop-blur-md border border-white/20 shadow-xl transition-all duration-500 hover:border-[#c5a059]/60 hover:scale-105">
+              <img
+                src={`${villamorBase}/logo-dark.jpg`}
+                alt="Villamor Tambaba Resort"
+                className="h-12 w-12 sm:h-14 sm:w-14 object-cover rounded-xl"
+              />
+            </div>
+          </div>
+
+          {/* Section Title */}
+          <h2
+            data-reveal
+            className="mt-7 font-display text-3xl leading-[1.18] text-white sm:text-5xl lg:text-6xl text-balance drop-shadow-md"
+          >
+            {text.villamorTitle}
+          </h2>
+
+          {/* Decorative Gold Line */}
+          <div className="mt-5 h-[1px] w-24 bg-gradient-to-r from-transparent via-[#c5a059] to-transparent" />
+
+          {/* Description */}
+          <p
+            data-reveal
+            className="mt-6 max-w-2xl text-sm sm:text-base font-light leading-8 text-white/80"
+          >
+            {text.villamorText}
+          </p>
+        </div>
+
+        {/* Structured Luxury Card Marquee (Interactive & Auto-pauses on hover) */}
+        <div data-reveal className="mt-14 overflow-hidden py-4">
+          <div className="animate-marquee flex w-max gap-6 sm:gap-8 px-4">
+            {[...villamorMarquee, ...villamorMarquee].map((src, index) => (
+              <Link
+                key={`${src}-${index}`}
+                to="/villamor-tambaba-resort"
+                className="group relative block shrink-0 cursor-pointer overflow-hidden rounded-2xl sm:rounded-3xl border border-white/15 bg-[#0c1f1e] shadow-2xl transition-all duration-500 hover:border-[#c5a059] hover:shadow-[0_20px_50px_rgba(197,160,89,0.35)] hover:-translate-y-2.5 w-[300px] sm:w-[400px] lg:w-[450px] aspect-[16/10]"
+              >
+                {/* Photo with zoom effect */}
+                <img
+                  src={src}
+                  alt="Villamor Tambaba Resort Experience"
+                  loading="lazy"
+                  className="img-zoom h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-110"
+                />
+
+                {/* Ambient Dark Gradient Overlay */}
+                <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent transition-opacity duration-500 group-hover:opacity-60" />
+
+                {/* Top Glass Badge */}
+                <div className="absolute top-4 left-4 z-10 flex items-center gap-1.5 rounded-full bg-black/40 backdrop-blur-md px-3.5 py-1 text-[9px] font-medium tracking-widest text-[#c5a059] border border-white/20 uppercase shadow-md">
+                  <span>✦</span>
+                  <span>Villamor Tambaba</span>
+                </div>
+
+                {/* Bottom Left Title & Location Pill */}
+                <div className="absolute bottom-4 left-4 right-16 z-10 text-left">
+                  <p className="font-display text-base sm:text-xl text-white font-medium drop-shadow-md leading-tight group-hover:text-[#c5a059] transition-colors duration-300">
+                    Resort &amp; Stays VIP
+                  </p>
+                  <p className="text-[10px] text-white/70 tracking-wider uppercase font-light mt-0.5">
+                    Paraíba — Brésil
+                  </p>
+                </div>
+
+                {/* Interactive Floating Arrow Badge (Bottom-Right) */}
+                <div className="absolute bottom-4 right-4 z-10 flex h-11 w-11 items-center justify-center rounded-full bg-[#c5a059] text-[#0c1f1e] shadow-xl transition-all duration-500 group-hover:scale-115 group-hover:bg-white group-hover:shadow-[0_0_25px_rgba(255,255,255,0.75)]">
+                  <svg
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.5"
+                    className="transition-transform duration-300 group-hover:translate-x-0.5"
+                  >
+                    <path d="M5 12h14M12 5l7 7-7 7" />
+                  </svg>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </div>
+
+        {/* Bottom CTA Button */}
+        <div data-reveal className="mt-12 flex justify-center px-6">
+          <Link
+            to="/villamor-tambaba-resort"
+            className="btn-gold rounded-full !py-4 !px-9 text-[11px] font-medium tracking-[0.2em] uppercase inline-flex items-center gap-3 shadow-[0_10px_30px_rgba(197,160,89,0.35)] hover:scale-105 transition-all duration-300"
+          >
+            <span>{text.villamorCta}</span>
+            <span className="text-sm">→</span>
+          </Link>
         </div>
       </section>
 
