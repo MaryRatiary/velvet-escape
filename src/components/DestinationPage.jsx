@@ -4,9 +4,11 @@ import { WHATSAPP_NUMBER, openContact } from "../lib/contact";
 import { Link } from "react-router-dom";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import gsap from "gsap";
+import { motion } from "motion/react";
 import GlareHover from "./GlareHover";
 import SplitText from "./SplitText";
 import ScrollStack, { ScrollStackItem } from "./ScrollStack";
+import TiltedCard from "./TiltedCard";
 
 const MOBILE_QUERY = "(max-width: 767px), (orientation: portrait)";
 
@@ -15,7 +17,6 @@ const IMG_HOVER_ZOOM =
 
 const STORY_TEXT_FADE_MS = 300;
 const STORY_MORPH_MS = 700;
-const STORY_PARAGRAPH_REVEAL_MS = 600; // Durée de chaque animation de paragraphe
 
 const ui = {
   fr: {
@@ -68,15 +69,11 @@ function HoverCircle() {
   );
 }
 
-// Composant pour chaque paragraphe avec animation scroll-triggered + reveal
 function StoryParagraph({ paragraph, index, shouldAnimate, resetKey }) {
   const paragraphRef = useRef(null);
 
-  // Reveal animation à l'ouverture du story
   useEffect(() => {
     if (!paragraphRef.current || !shouldAnimate) return;
-
-    // Assurer que le wrapper est visible avec opacity 1
     gsap.to(paragraphRef.current, {
       opacity: 1,
       duration: 0,
@@ -88,7 +85,6 @@ function StoryParagraph({ paragraph, index, shouldAnimate, resetKey }) {
     <div
       ref={paragraphRef}
       className="flex gap-3 sm:gap-4 min-w-0 opacity-100"
-      style={{ opacity: shouldAnimate ? 1 : 1 }}
     >
       <span className="font-display text-lg italic text-[#a58a52]/60 select-none flex-shrink-0">
         {String(index + 1).padStart(2, "0")}.
@@ -139,7 +135,6 @@ export default function DestinationPage({ locale, data }) {
     };
   }, []);
 
-  // Refresh ScrollTrigger quand le story est complètement déployé
   useEffect(() => {
     if (storyPhase === "expanded" && storyContentVisible) {
       const refreshTimeout = window.setTimeout(() => {
@@ -162,7 +157,6 @@ export default function DestinationPage({ locale, data }) {
   const handleCloseStory = () => {
     if (storyPhase !== "expanded") return;
 
-    // Libère le focus pour éviter le blocage aria-hidden
     if (document.activeElement instanceof HTMLElement) {
       document.activeElement.blur();
     }
@@ -175,7 +169,6 @@ export default function DestinationPage({ locale, data }) {
       }
       const settleTimeout = window.setTimeout(() => {
         setStoryPhase("collapsed");
-        // Incrémenter la clé pour réinitialiser les animations au prochain ouverture
         setStoryResetKey((prev) => prev + 1);
       }, STORY_MORPH_MS);
       storyTimeoutsRef.current.push(settleTimeout);
@@ -190,56 +183,115 @@ export default function DestinationPage({ locale, data }) {
   const highlights = text.highlights || data.highlights || [];
   const waLink = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(`${labels.waOffer} ${data.name}`)}`;
 
-  // Logique adaptative pour la grille de paragraphes
   const getParagraphGridClass = () => {
     if (!story || !story.paragraphs) return "grid-cols-1";
     const paragraphCount = story.paragraphs.length;
-
-    if (paragraphCount === 1) {
-      return "grid-cols-1";
-    } else if (paragraphCount === 2) {
-      return "md:grid-cols-2";
-    } else {
-      return "md:grid-cols-2 lg:grid-cols-3";
-    }
+    if (paragraphCount === 1) return "grid-cols-1";
+    if (paragraphCount === 2) return "md:grid-cols-2";
+    return "md:grid-cols-2 lg:grid-cols-3";
   };
 
   const getParagraphContainerClass = () => {
     if (!story || !story.paragraphs) return "mx-auto max-w-7xl";
-    const paragraphCount = story.paragraphs.length;
-
-    if (paragraphCount === 1) {
-      return "mx-auto max-w-3xl";
-    } else {
-      return "mx-auto max-w-7xl";
-    }
+    return story.paragraphs.length === 1 ? "mx-auto max-w-3xl" : "mx-auto max-w-7xl";
   };
+
+  const isSplitHero = data.heroLayout === "split";
 
   return (
     <main ref={revealRef} className="bg-white text-[#141414]">
-      {/* HERO */}
-      <section className="relative h-[72dvh] min-h-[460px] overflow-hidden rounded-b-[2.5rem] bg-[#0c1f1e] sm:h-[80dvh] sm:min-h-[500px] sm:rounded-b-[3rem] md:h-[100dvh] md:min-h-[560px]">
-        {showHeroVideo ? (
-          <video
-            className="animate-fade-in absolute inset-0 h-full w-full object-cover"
-            poster={data.heroImg}
-            autoPlay
-            muted
-            loop
-            playsInline
-          >
-            <source src={data.heroVideo} type="video/mp4" />
-          </video>
-        ) : data.heroVideo ? (
-          <>
-            <img
-              src={data.heroImg}
-              alt={data.heroAlt}
-              className="absolute inset-0 h-full w-full scale-110 object-cover blur-lg"
-            />
-            <div className="pointer-events-none absolute inset-0 bg-black/30" />
+      {/* HERO SECTION */}
+      {isSplitHero ? (
+        /* HERO CÔTÉ À CÔTÉ (SPLIT LAYOUT) */
+        <section className="relative min-h-[85dvh] md:min-h-[90dvh] overflow-hidden rounded-b-[2.5rem] sm:rounded-b-[3rem] bg-[#0c1f1e] flex items-center px-4 sm:px-8 py-16 md:py-24">
+          {/* Fond global flouté (Image ou poster) */}
+          <img
+            src={data.heroImg}
+            alt=""
+            className="absolute inset-0 h-full w-full object-cover blur-2xl scale-110 opacity-30 pointer-events-none"
+          />
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/50 via-black/30 to-black/70" />
+
+          {/* Grille côte à côte : Texte à gauche, Vidéo à droite */}
+          <div className="relative z-10 mx-auto max-w-7xl w-full grid grid-cols-1 md:grid-cols-2 items-center justify-between gap-10 lg:gap-16">
+            {/* Colonne gauche : Titre & CTA */}
+            <div className="flex flex-col items-start text-left">
+              {data.logoImg ? (
+                <img
+                  src={data.logoImg}
+                  alt="Velvet Escapes"
+                  className="animate-appeared a-delay-1 h-16 w-16 object-contain mix-blend-screen sm:h-24 sm:w-24"
+                />
+              ) : (
+                <span className="animate-appeared a-delay-1 eyebrow text-[10px] tracking-[0.28em] text-[#e8d5ae]/90 sm:text-[11px]">
+                  Velvet Escapes
+                </span>
+              )}
+              <h1 className="animate-appeared a-delay-2 mt-4 sm:mt-6 font-display text-4xl sm:text-5xl lg:text-6xl leading-[1.08] tracking-tight text-white text-balance">
+                {data.name}
+              </h1>
+              <p className="animate-appeared a-delay-3 mt-4 text-sm sm:text-base text-white/80 font-light max-w-lg leading-relaxed">
+                {text.introTitle}
+              </p>
+
+              <div className="animate-appeared a-delay-4 mt-8 flex items-center gap-3">
+                <button
+                  type="button"
+                  onClick={openContact}
+                  className="rounded-full bg-[#c5a880] px-6 py-3 text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.2em] text-[#141414] transition-colors duration-500 hover:bg-white min-h-[44px] inline-flex items-center justify-center shadow-lg"
+                >
+                  {labels.contact}
+                </button>
+              </div>
+            </div>
+
+            {/* Colonne droite : TiltedCard avec vidéo ou image */}
+            <div id="hero-video-container" className="flex items-center justify-center w-full">
+              {data.heroVideo ? (
+                <TiltedCard
+                  containerWidth="100%"
+                  containerHeight="340px"
+                  imageWidth="100%"
+                  imageHeight="340px"
+                  scaleOnHover={1.08}
+                  rotateAmplitude={12}
+                  showMobileWarning={false}
+                  showTooltip={false}
+                >
+                  <motion.video
+                    autoPlay
+                    muted
+                    loop
+                    playsInline
+                    poster={data.heroImg}
+                    className="absolute top-0 left-0 w-full h-full object-cover rounded-[15px] will-change-transform [transform:translateZ(0)] shadow-2xl border border-white/15"
+                  >
+                    <source src={data.heroVideo} type="video/mp4" />
+                  </motion.video>
+                </TiltedCard>
+              ) : (
+                <TiltedCard
+                  imageSrc={data.heroImg}
+                  altText={data.heroAlt}
+                  containerWidth="100%"
+                  containerHeight="340px"
+                  imageWidth="100%"
+                  imageHeight="340px"
+                  scaleOnHover={1.08}
+                  rotateAmplitude={12}
+                  showMobileWarning={false}
+                  showTooltip={false}
+                />
+              )}
+            </div>
+          </div>
+        </section>
+      ) : (
+        /* HERO FULLSCREEN CLASSIQUE (PAR DÉFAUT POUR TOUTES LES AUTRES PAGES) */
+        <section className="relative h-[72dvh] min-h-[460px] overflow-hidden rounded-b-[2.5rem] bg-[#0c1f1e] sm:h-[80dvh] sm:min-h-[500px] sm:rounded-b-[3rem] md:h-[100dvh] md:min-h-[560px]">
+          {showHeroVideo ? (
             <video
-              className="animate-fade-in absolute left-1/2 top-0 h-full -translate-x-1/2 object-contain"
+              className="animate-fade-in absolute inset-0 h-full w-full object-cover"
               poster={data.heroImg}
               autoPlay
               muted
@@ -248,54 +300,73 @@ export default function DestinationPage({ locale, data }) {
             >
               <source src={data.heroVideo} type="video/mp4" />
             </video>
-          </>
-        ) : (
-          <img
-            src={data.heroImg}
-            alt={data.heroAlt}
-            className="animate-hero-zoom absolute inset-0 h-full w-full object-cover"
-          />
-        )}
-
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/35 via-black/10 to-black/55" />
-
-        <div className="relative flex h-full flex-col items-center justify-center px-4 sm:px-6 text-center max-md:-translate-y-4 sm:max-md:-translate-y-6">
-          {data.logoImg ? (
-            <img
-              src={data.logoImg}
-              alt="Velvet Escapes"
-              className="animate-appeared a-delay-1 h-20 w-20 object-contain mix-blend-screen sm:h-32 sm:w-32"
-            />
+          ) : data.heroVideo ? (
+            <>
+              <img
+                src={data.heroImg}
+                alt={data.heroAlt}
+                className="absolute inset-0 h-full w-full scale-110 object-cover blur-lg"
+              />
+              <div className="pointer-events-none absolute inset-0 bg-black/30" />
+              <video
+                className="animate-fade-in absolute left-1/2 top-0 h-full -translate-x-1/2 object-contain"
+                poster={data.heroImg}
+                autoPlay
+                muted
+                loop
+                playsInline
+              >
+                <source src={data.heroVideo} type="video/mp4" />
+              </video>
+            </>
           ) : (
-            <span className="animate-appeared a-delay-1 eyebrow text-[10px] tracking-[0.28em] text-[#e8d5ae]/90 sm:text-[11px]">
-              Velvet Escapes
-            </span>
+            <img
+              src={data.heroImg}
+              alt={data.heroAlt}
+              className="animate-hero-zoom absolute inset-0 h-full w-full object-cover"
+            />
           )}
-          <h1 className="animate-appeared a-delay-2 mt-4 sm:mt-6 max-w-4xl font-display text-4xl sm:text-6xl lg:text-7xl leading-[1.06] tracking-tight text-white text-balance break-words">
-            {data.name}
-          </h1>
 
-          <div className="animate-appeared a-delay-3 mt-6 sm:mt-10 flex max-w-full items-center gap-2 sm:gap-4 rounded-full border border-white/25 bg-white/10 p-1.5 pl-4 sm:pl-6 backdrop-blur-md">
-            <span className="hidden text-[11px] uppercase tracking-[0.22em] text-white/75 sm:inline">
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/35 via-black/10 to-black/55" />
+
+          <div className="relative flex h-full flex-col items-center justify-center px-4 sm:px-6 text-center max-md:-translate-y-4 sm:max-md:-translate-y-6">
+            {data.logoImg ? (
+              <img
+                src={data.logoImg}
+                alt="Velvet Escapes"
+                className="animate-appeared a-delay-1 h-20 w-20 object-contain mix-blend-screen sm:h-32 sm:w-32"
+              />
+            ) : (
+              <span className="animate-appeared a-delay-1 eyebrow text-[10px] tracking-[0.28em] text-[#e8d5ae]/90 sm:text-[11px]">
+                Velvet Escapes
+              </span>
+            )}
+            <h1 className="animate-appeared a-delay-2 mt-4 sm:mt-6 max-w-4xl font-display text-4xl sm:text-6xl lg:text-7xl leading-[1.06] tracking-tight text-white text-balance break-words">
               {data.name}
-            </span>
-            <span className="hidden h-4 w-px bg-white/25 sm:inline-block" />
-            <button
-              type="button"
-              onClick={openContact}
-              className="rounded-full bg-[#c5a880] px-5 py-2.5 sm:px-7 sm:py-3 text-[10px] sm:text-[11px] font-medium uppercase tracking-[0.2em] text-[#141414] transition-colors duration-500 hover:bg-white min-h-[40px] inline-flex items-center justify-center"
-            >
-              {labels.contact}
-            </button>
-          </div>
-        </div>
+            </h1>
 
-        <div className="animate-appeared a-delay-4 absolute inset-x-0 bottom-6 sm:bottom-8 flex justify-center">
-          <svg width="18" height="26" viewBox="0 0 18 26" fill="none" className="animate-bounce text-white/80">
-            <path d="M2 16l7 7 7-7M9 22V1" stroke="currentColor" strokeWidth="1" />
-          </svg>
-        </div>
-      </section>
+            <div className="animate-appeared a-delay-3 mt-6 sm:mt-10 flex max-w-full items-center gap-2 sm:gap-4 rounded-full border border-white/25 bg-white/10 p-1.5 pl-4 sm:pl-6 backdrop-blur-md">
+              <span className="hidden text-[11px] uppercase tracking-[0.22em] text-white/75 sm:inline">
+                {data.name}
+              </span>
+              <span className="hidden h-4 w-px bg-white/25 sm:inline-block" />
+              <button
+                type="button"
+                onClick={openContact}
+                className="rounded-full bg-[#c5a880] px-5 py-2.5 sm:px-7 sm:py-3 text-[10px] sm:text-[11px] font-medium uppercase tracking-[0.2em] text-[#141414] transition-colors duration-500 hover:bg-white min-h-[40px] inline-flex items-center justify-center"
+              >
+                {labels.contact}
+              </button>
+            </div>
+          </div>
+
+          <div className="animate-appeared a-delay-4 absolute inset-x-0 bottom-6 sm:bottom-8 flex justify-center">
+            <svg width="18" height="26" viewBox="0 0 18 26" fill="none" className="animate-bounce text-white/80">
+              <path d="M2 16l7 7 7-7M9 22V1" stroke="currentColor" strokeWidth="1" />
+            </svg>
+          </div>
+        </section>
+      )}
 
       {/* PRESENTATION */}
       <section className="border-b border-[#141414]/8 bg-white px-4 py-16 sm:px-6 sm:py-24 lg:py-32">
@@ -367,14 +438,13 @@ export default function DestinationPage({ locale, data }) {
         </div>
       </section>
 
-      {/* STORY SECTION - REFONTE FULL-WIDTH SANS ENCADRÉ */}
+      {/* STORY SECTION */}
       {story && (
         <section
           ref={storySectionRef}
           className="scroll-mt-10 bg-[#f7f5f0] px-4 py-16 sm:px-6 sm:py-24 lg:py-32"
         >
           <div className="w-full">
-            {/* Couche compacte : Carte dorée GlareHover */}
             <div
               className={`grid overflow-hidden transition-[grid-template-rows,opacity] duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] ${
                 storyOpen ? "grid-rows-[0fr] opacity-0" : "grid-rows-[1fr] opacity-100"
@@ -419,7 +489,6 @@ export default function DestinationPage({ locale, data }) {
               </div>
             </div>
 
-            {/* Couche déployée : Panneau full-width fluide SANS ENCADRÉ + grille adaptative */}
             <div
               className={`grid overflow-visible transition-[grid-template-rows,opacity] duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] ${
                 storyOpen ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
@@ -434,7 +503,6 @@ export default function DestinationPage({ locale, data }) {
                       : "opacity-0 duration-300"
                   }`}
                 >
-                  {/* En-tête + bouton fermer */}
                   <div className="mx-auto max-w-7xl px-4 sm:px-6 flex flex-col items-start justify-between gap-4 border-b border-[#141414]/8 pb-6 sm:flex-row sm:items-center sm:pb-8">
                     <div>
                       <p className="eyebrow text-[10px] font-semibold uppercase tracking-[0.28em] text-[#a58a52]">
@@ -455,7 +523,6 @@ export default function DestinationPage({ locale, data }) {
                     </button>
                   </div>
 
-                  {/* Grille de paragraphes adaptative - FULL-WIDTH SANS ENCADRÉ */}
                   <div className={`mt-8 sm:mt-12 mx-auto max-w-7xl px-4 sm:px-6 grid gap-6 sm:gap-8 ${getParagraphGridClass()} lg:gap-12 ${getParagraphContainerClass()}`}>
                     {story.paragraphs.map((paragraph, index) => (
                       <StoryParagraph
@@ -468,7 +535,6 @@ export default function DestinationPage({ locale, data }) {
                     ))}
                   </div>
 
-                  {/* Bouton fermer inférieur */}
                   <div className="mt-8 sm:mt-12 mx-auto max-w-7xl px-4 sm:px-6 flex justify-center border-t border-[#141414]/8 pt-6 sm:pt-8">
                     <button
                       type="button"
